@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% set page_title = "Agents" %}
+{% block page_eyebrow %}Fleet / Wazuh{% endblock %}
+{% block title %}Agents{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Monitored fleet</h1>
+    <p class="sub">Wazuh agents reporting through the manager container. The client VM runs the agent; the server VM hosts the indexer, manager and the dashboard pods.</p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/settings#integration"><svg class="icon"><use href="#i-key"></use></svg> Integration settings</a>
+    <a class="btn primary" href="/alerts"><svg class="icon"><use href="#i-bell"></use></svg> Alerts</a>
+  </div>
+</div>
+
+{% set online = agents|selectattr("status", "equalto", "active")|list|length %}
+<section class="kpis">
+  <article class="kpi">
+    <div class="kpi-top"><span>Enrolled agents</span><span class="icon-wrap"><svg class="icon"><use href="#i-server"></use></svg></span></div>
+    <div class="kpi-value">{{ agents|length }}</div>
+    <div class="kpi-sub">One client VM in the hybrid design</div>
+  </article>
+  <article class="kpi">
+    <div class="kpi-top"><span>Active now</span><span class="icon-wrap"><svg class="icon"><use href="#i-check"></use></svg></span></div>
+    <div class="kpi-value">{{ online }}</div>
+    <div class="kpi-sub"><span class="{{ 'ok' if online else 'up' }}">{{ "Fleet healthy" if online else "Waiting for a heartbeat" }}</span></div>
+  </article>
+  <article class="kpi">
+    <div class="kpi-top"><span>Stale</span><span class="icon-wrap warn"><svg class="icon"><use href="#i-clock"></use></svg></span></div>
+    <div class="kpi-value">{{ agents|length - online }}</div>
+    <div class="kpi-sub">No event in the last 15 minutes</div>
+  </article>
+  <article class="kpi">
+    <div class="kpi-top"><span>Manager</span><span class="icon-wrap blue"><svg class="icon"><use href="#i-activity"></use></svg></span></div>
+    <div class="kpi-value" style="font-size:1.1rem; font-family:var(--mono)">{{ manager_host }}</div>
+    <div class="kpi-sub">1514/tcp · enrollment 1515/tcp</div>
+  </article>
+</section>
+
+<article class="card">
+  <div class="card-head"><div><h2>Agent inventory</h2><div class="sub">Last telemetry received by the platform</div></div></div>
+  {% if agents %}
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th></th><th>Agent</th><th>Address</th><th>Operating system</th><th>Version</th><th>Status</th><th>Last seen</th></tr></thead>
+        <tbody>
+          {% for agent in agents %}
+            <tr>
+              <td><span class="status-dot {{ 'ok' if agent.status == 'active' else 'warn' }}"></span></td>
+              <td><div class="primary">{{ agent.name }}</div><div class="secondary mono">{{ agent.id[:12] }}</div></td>
+              <td class="cell-ip">{{ agent.ip or "—" }}</td>
+              <td>{{ agent.os or "—" }}</td>
+              <td class="mono small">{{ agent.version or "—" }}</td>
+              <td>
+                <span class="badge {{ 'closed' if agent.status == 'active' else 'open' }}"><span class="dot"></span>{{ agent.status|capitalize }}</span>
+              </td>
+              <td><div class="cell-time" data-ts="{{ agent.last_seen }}">{{ agent.last_seen|ago }}</div><div class="secondary">{{ agent.last_seen|dt }}</div></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty">
+      <div class="glyph"><svg class="icon"><use href="#i-server"></use></svg></div>
+      <h3>No agents enrolled</h3>
+      <p>Install the Wazuh agent on the client VM and point it at the manager container.</p>
+    </div>
+  {% endif %}
+</article>
+
+<section class="grid-3" style="margin-top:16px">
+  <article class="card">
+    <div class="card-head"><div><h2>Enroll the client VM</h2><div class="sub">Ubuntu Server 22.04</div></div></div>
+    <div class="card-body">
+      <div class="code-block">
+        <pre>curl -sO https://packages.wazuh.com/4.x/apt/key.gpg
+sudo install -o root -g root -m 0644 key.gpg \
+  /usr/share/keyrings/wazuh.gpg
+echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] \
+  https://packages.wazuh.com/4.x/apt/ stable main" \
+  | sudo tee /etc/apt/sources.list.d/wazuh.list
+sudo apt update && sudo apt install -y wazuh-agent
+sudo systemctl enable --now wazuh-agent</pre>
+      </div>
+      <p class="faint small" style="margin-top:9px">The full runbook is in <span class="mono">docs/03-deployment-runbook.md</span>.</p>
+    </div>
+  </article>
+  <article class="card">
+    <div class="card-head"><div><h2>How status is derived</h2><div class="sub">No polling of the agent itself</div></div></div>
+    <div class="card-body">
+      <p class="small muted">
+        Agent rows are upserted when telemetry arrives from the API or when a Wazuh alert names an agent.
+        A row is <strong>active</strong> when the last event is under 15 minutes old, otherwise
+        <strong>stale</strong>. This keeps the view honest even when the manager is unavailable.
+      </p>
+      <div class="divider"></div>
+      <div class="kv">
+        <div class="kv-row"><span class="k">Heartbeat window</span><span class="v">15 minutes</span></div>
+        <div class="kv-row"><span class="k">Transport</span><span class="v">TCP 1514</span></div>
+        <div class="kv-row"><span class="k">Enrollment</span><span class="v">TCP 1515</span></div>
+      </div>
+    </div>
+  </article>
+  <article class="card">
+    <div class="card-head"><div><h2>Client-side logs</h2><div class="sub">What the agent forwards</div></div></div>
+    <div class="card-body">
+      <div class="kv">
+        <div class="kv-row"><span class="k">Authentication</span><span class="v">/var/log/auth.log</span></div>
+        <div class="kv-row"><span class="k">Demo events</span><span class="v">/var/log/kestrel/demo.json</span></div>
+        <div class="kv-row"><span class="k">Syscheck</span><span class="v">/etc, /usr/bin</span></div>
+      </div>
+      <p class="faint small" style="margin-top:10px">
+        The demo log is JSON lines written by <span class="mono">kestrel-demo-logger.service</span>.
+        Custom decoders and rules tag each line with the tenant slug.
+      </p>
+    </div>
+  </article>
+</section>
+{% endblock %}

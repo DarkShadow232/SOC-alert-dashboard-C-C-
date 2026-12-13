@@ -1,0 +1,22 @@
+<!--
+  Kestrel SOC - custom decoder for the synthetic client workload.
+
+  The client VM writes one line per simulated activity:
+
+      kestrel-demo tenant=kestrel-labs event=login_failed user=maya \
+        srcip=203.0.113.66 host=kestrel-client msg="SSH authentication failure"
+
+  The agent forwards /var/log/kestrel/demo.log with log_format="syslog".
+  The first decoder anchors on the program name; the child extracts the
+  key=value fields into data.* so both the Wazuh rules and the dashboard
+  tenant router can use them.
+-->
+<decoder name="kestrel-demo">
+  <program_name>kestrel-demo</program_name>
+</decoder>
+
+<decoder name="kestrel-demo-fields">
+  <parent>kestrel-demo</parent>
+  <regex offset="after_parent">tenant=(\S+) event=(\S+) user=(\S+) srcip=(\S+) host=(\S+)</regex>
+  <order>tenant, event, user, srcip, host</order>
+</decoder>

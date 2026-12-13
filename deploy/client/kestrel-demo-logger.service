@@ -1,0 +1,27 @@
+[Unit]
+Description=Kestrel SOC synthetic client workload
+Documentation=file:///opt/kestrel-client/README.md
+After=network-online.target wazuh-agent.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kestrel-demo
+Group=kestrel-demo
+ExecStart=/usr/bin/python3 /usr/local/bin/kestrel-demo-logger.py \
+  --log /var/log/kestrel/demo.log \
+  --tenant kestrel-labs \
+  --interval 4
+Restart=always
+RestartSec=5
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/kestrel
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

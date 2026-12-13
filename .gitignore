@@ -1,0 +1,47 @@
+# Secrets & local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+!deploy/wazuh/config/certs/.gitkeep
+data/
+!dashboard/app/static/
+bootstrap-api-key.txt
+secrets.env
+deploy/kubernetes/**/secrets.env
+wazuh-indexer-data/
+postgres-data/
+redis-data/
+backups/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+coverage.xml
+htmlcov/
+*.egg-info/
+
+# Node / tooling
+node_modules/
+.playwright/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Runtime artefacts
+*.log
+*.csv.tmp
+*.sqlite
+*.db
+measurements/
+docs/measurements-raw.md
+screenshots/local/

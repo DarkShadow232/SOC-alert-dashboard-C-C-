@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kestrel-config
+  namespace: kestrel
+  labels:
+    app.kubernetes.io/name: kestrel-dashboard
+    app.kubernetes.io/part-of: kestrel-soc
+data:
+  KESTREL_ENV: production
+  KESTREL_LOG_LEVEL: INFO
+  KESTREL_PUBLIC_ORIGIN: http://kestrel.local:30080
+  KESTREL_TRUST_PROXY: "true"
+  KESTREL_INGEST_RATE_PER_MIN: "600"
+  KESTREL_SESSION_TTL_MINUTES: "480"
+  # Read-only Wazuh integration. The indexer runs on the server VM in the
+  # hybrid stage; patch this in overlays/hybrid when the address differs.
+  KESTREL_INDEXER_URL: https://192.168.56.20:9200
+  KESTREL_INDEXER_USERNAME: admin
+  KESTREL_INDEXER_VERIFY_TLS: "false"
+  KESTREL_INDEXER_ALERTS_INDEX: wazuh-alerts-*
+  KESTREL_INDEXER_POLL_SECONDS: "45"
+  KESTREL_INDEXER_TENANT_FIELD: data.tenant
+  KESTREL_DEMO_MODE: "true"
+  KESTREL_DEMO_SEED: "true"
+  KESTREL_BOOTSTRAP_TENANT: Kestrel Labs
+  KESTREL_BOOTSTRAP_TENANT_SLUG: kestrel-labs
+  KESTREL_BOOTSTRAP_ADMIN_EMAIL: admin@kestrel.local
+  KESTREL_BOOTSTRAP_ANALYST_EMAIL: analyst@kestrel.local

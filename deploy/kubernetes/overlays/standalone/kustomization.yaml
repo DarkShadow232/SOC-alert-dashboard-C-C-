@@ -1,0 +1,34 @@
+# =============================================================================
+#  Kestrel SOC - standalone overlay (Stage 3, fully in-cluster)
+#
+#  Adds PostgreSQL + Redis StatefulSets so the Kubernetes stage can be shown
+#  without the VM data tier. Wazuh integration is disabled; the dashboard is
+#  driven by the synthetic ingestion API and its own demo seed.
+#
+#  Use create-secrets.sh standalone to build secrets.env.
+# =============================================================================
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: kestrel
+
+resources:
+  - ../../base
+  - postgres.yaml
+  - redis.yaml
+
+patches:
+  - path: patch-configmap.yaml
+    target:
+      kind: ConfigMap
+      name: kestrel-config
+
+secretGenerator:
+  - name: kestrel-secrets
+    envs:
+      - secrets.env
+    options:
+      disableNameSuffixHash: true
+
+images:
+  - name: kestrel/soc-dashboard
+    newTag: 1.0.0

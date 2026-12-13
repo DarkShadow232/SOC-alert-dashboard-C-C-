@@ -1,0 +1,33 @@
+# =============================================================================
+#  Kestrel SOC - hybrid overlay (Stage 4 target architecture)
+#
+#  Dashboard: 2 replicas in minikube
+#  PostgreSQL, Redis, Wazuh indexer/manager: containers on the server VM
+#  Client VM: Wazuh agent -> manager (1514/tcp)
+#
+#  host.minikube.internal resolves to the VM host from inside minikube.
+#  Use create-secrets.sh hybrid to build secrets.env from ../.env.
+# =============================================================================
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: kestrel
+
+resources:
+  - ../../base
+
+patches:
+  - path: patch-configmap.yaml
+    target:
+      kind: ConfigMap
+      name: kestrel-config
+
+secretGenerator:
+  - name: kestrel-secrets
+    envs:
+      - secrets.env
+    options:
+      disableNameSuffixHash: true
+
+images:
+  - name: kestrel/soc-dashboard
+    newTag: 1.0.0

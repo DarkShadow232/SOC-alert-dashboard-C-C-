@@ -1,0 +1,13 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: kestrel-dashboard
+  namespace: kestrel
+  labels:
+    app.kubernetes.io/name: kestrel-dashboard
+    app.kubernetes.io/part-of: kestrel-soc
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kestrel-dashboard

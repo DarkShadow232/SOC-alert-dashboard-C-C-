@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% set page_title = "Detections" %}
+{% block page_eyebrow %}Content / Detection engineering{% endblock %}
+{% block title %}Detection rules{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Detection content</h1>
+    <p class="sub">Rules are declarative YAML loaded at start-up. Each one maps an observed behaviour to a severity and an ATT&amp;CK technique, and carries an analyst recommendation.</p>
+  </div>
+  <div class="actions">
+    <span class="chip"><span class="dot" style="color:var(--ok)"></span>{{ rules|length }} rules loaded</span>
+    <a class="btn" href="/api/v1/rules" target="_blank" rel="noopener"><svg class="icon"><use href="#i-external"></use></svg> JSON</a>
+  </div>
+</div>
+
+<div class="grid-main">
+  <div class="stack">
+    {% for rule in rules %}
+      <article class="card">
+        <div class="card-head">
+          <div class="row" style="align-items:flex-start; gap:11px">
+            <span class="sev-line {{ rule.severity }}" style="height:38px"></span>
+            <div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">
+                <h2>{{ rule.name }}</h2>
+                <span class="badge {{ rule.severity }}">{{ rule.severity|severity_label }}</span>
+              </div>
+              <div class="sub mono">{{ rule.id }} · type {{ rule.type }}</div>
+            </div>
+          </div>
+          <div class="row wrap">
+            {% for technique in rule.mitre %}<span class="mitre-tag">{{ technique }}</span>{% endfor %}
+          </div>
+        </div>
+        <div class="card-body">
+          <p class="small muted">{{ rule.description }}</p>
+          <div class="meta-grid" style="margin-top:12px">
+            <div class="span-2" style="grid-column:span 2"><dt>Condition</dt><dd>{{ rule.condition }}</dd></div>
+            <div><dt>Severity level</dt><dd class="mono">
+              {% if rule.severity == "critical" %}13{% elif rule.severity == "high" %}10{% elif rule.severity == "medium" %}7{% elif rule.severity == "low" %}4{% else %}2{% endif %}/15
+            </dd></div>
+            <div><dt>Coalesce window</dt><dd>{{ rule.cooldown_seconds }}s</dd></div>
+          </div>
+          <div class="callout" style="margin-top:12px"><strong style="color:var(--text)">Recommended response.</strong> {{ rule.recommendation }}</div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+
+  <div class="stack">
+    <article class="card">
+      <div class="card-head"><div><h2>ATT&amp;CK coverage</h2><div class="sub">Techniques addressed by loaded rules</div></div></div>
+      <div class="card-body">
+        <div class="legend">
+          {% for technique, count in mitre %}
+            <div class="legend-row"><span class="mitre-tag">{{ technique }}</span><span class="num">{{ count }} rule{{ "" if count == 1 else "s" }}</span></div>
+          {% else %}
+            <p class="faint small">No techniques configured.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><div><h2>Evaluation path</h2><div class="sub">Per accepted event</div></div></div>
+      <div class="card-body">
+        <div class="timeline">
+          <div class="tl-item"><span class="tl-icon"><svg class="icon"><use href="#i-activity"></use></svg></span><div class="tl-body"><span class="who">Normalise</span><p>Aliases collapse to canonical types such as <code>login_failed</code> and <code>http_request</code>.</p></div></div>
+          <div class="tl-item"><span class="tl-icon"><svg class="icon"><use href="#i-database"></use></svg></span><div class="tl-body"><span class="who">Persist</span><p>The event is written first so window queries count it exactly once.</p></div></div>
+          <div class="tl-item"><span class="tl-icon"><svg class="icon"><use href="#i-shield"></use></svg></span><div class="tl-body"><span class="who">Evaluate</span><p>All enabled rules run against tenant-scoped PostgreSQL state.</p></div></div>
+          <div class="tl-item"><span class="tl-icon"><svg class="icon"><use href="#i-bell"></use></svg></span><div class="tl-body"><span class="who">Raise or coalesce</span><p>A cooldown window merges repeats into one alert with an occurrence count.</p></div></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><div><h2>YAML example</h2><div class="sub">app/rules/kestrel-rules.yml</div></div></div>
+      <div class="card-body">
+        <div class="code-block">
+          <pre>- id: KST-001
+  name: Brute-force login burst
+  type: failed_logins
+  severity: high
+  mitre: ["T1110"]
+  window_seconds: 60
+  threshold: 5</pre>
+        </div>
+      </div>
+    </article>
+  </div>
+</div>
+{% endblock %}

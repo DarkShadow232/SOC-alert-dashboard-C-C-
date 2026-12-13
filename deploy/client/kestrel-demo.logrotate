@@ -1,0 +1,13 @@
+/var/log/kestrel/demo.log {
+    daily
+    rotate 7
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0640 kestrel-demo kestrel-demo
+    sharedscripts
+    postrotate
+        systemctl reload wazuh-agent >/dev/null 2>&1 || true
+    endscript
+}

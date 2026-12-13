@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% set page_title = "Something went wrong" %}
+{% block title %}Error {{ status_code }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:680px; margin:8vh auto 0">
+  <div class="card-body" style="text-align:center; padding:44px 30px">
+    <div class="empty" style="padding:0">
+      <div class="glyph" style="width:58px;height:58px"><svg class="icon" style="width:26px;height:26px"><use href="#i-shield"></use></svg></div>
+      <div class="mono faint" style="margin-top:8px">{{ status_code }}</div>
+      <h1 style="margin-top:6px">{{ "Access denied" if status_code == 403 else "Page not found" if status_code == 404 else "Request could not be completed" }}</h1>
+      <p style="margin-top:8px">{{ message }}</p>
+      <div class="row" style="justify-content:center; margin-top:20px">
+        <a class="btn primary" href="/">Back to overview</a>
+        <a class="btn" href="/alerts">Alert queue</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

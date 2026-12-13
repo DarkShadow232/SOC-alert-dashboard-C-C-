@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: dashboard/requirements-dev.txt
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check app tests
+      - name: Test
+        run: pytest -q
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build dashboard image
+        run: docker build -t kestrel/soc-dashboard:ci ./dashboard
+      - name: Smoke the image
+        run: |
+          docker run -d --name kestrel-ci -p 18000:8000 \
+            -e KESTREL_SECRET_KEY=ci-secret-key-0123456789abcdef0123456789abcdef \
+            -e KESTREL_BOOTSTRAP_ADMIN_PASSWORD=CiPass!2345 \
+            -e KESTREL_DEMO_MODE=false -e KESTREL_DEMO_SEED=false \
+            kestrel/soc-dashboard:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18000/healthz; then exit 0; fi
+            sleep 2
+          done
+          docker logs kestrel-ci
+          exit 1
+
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose file
+        run: |
+          cp .env.example .env
+          sed -i 's/CHANGE_ME_DB_PASSWORD/devpassword/' .env
+          sed -i 's/CHANGE_ME_REDIS_PASSWORD/devpassword/' .env
+          docker compose config --quiet
+      - name: Build Kubernetes manifests
+        run: |
+          cp deploy/kubernetes/secrets.env.example deploy/kubernetes/overlays/hybrid/secrets.env
+          kubectl kustomize deploy/kubernetes/overlays/hybrid >/dev/null
+          kubectl kustomize deploy/kubernetes/overlays/standalone >/dev/null

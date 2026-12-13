@@ -1,0 +1,46 @@
+# =============================================================================
+#  Kestrel SOC - two-VM VirtualBox lab (CET322 "One Service, Four Ways").
+#
+#  server  192.168.56.20  6 GB / 2 vCPU  Docker, Compose, minikube, data tier
+#  client  192.168.56.10  2 GB / 1 vCPU  Wazuh agent + synthetic workload
+#
+#  Usage:
+#      cd infra/vagrant
+#      vagrant up
+#      vagrant ssh server
+#
+#  The repository is mounted at /vagrant on both guests, so every script in
+#  this project runs unchanged from the synced folder.
+# =============================================================================
+Vagrant.configure("2") do |config|
+  config.vm.box = "ubuntu/jammy64"
+  config.vm.box_check_update = false
+  config.vm.synced_folder "../..", "/vagrant", type: "virtualbox"
+
+  config.vm.provider "virtualbox" do |vb|
+    vb.gui = false
+    vb.linked_clone = true
+  end
+
+  config.vm.define "client", primary: false do |client|
+    client.vm.hostname = "kestrel-client"
+    client.vm.network "private_network", ip: "192.168.56.10"
+    client.vm.provider "virtualbox" do |vb|
+      vb.name = "kestrel-client"
+      vb.memory = 2048
+      vb.cpus = 1
+    end
+    client.vm.provision "shell", path: "provision-client.sh"
+  end
+
+  config.vm.define "server", primary: true do |server|
+    server.vm.hostname = "kestrel-server"
+    server.vm.network "private_network", ip: "192.168.56.20"
+    server.vm.provider "virtualbox" do |vb|
+      vb.name = "kestrel-server"
+      vb.memory = 6144
+      vb.cpus = 2
+    end
+    server.vm.provision "shell", path: "provision-server.sh"
+  end
+end

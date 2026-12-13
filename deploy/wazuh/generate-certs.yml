@@ -1,0 +1,13 @@
+# =============================================================================
+#  One-shot certificate generator (official Wazuh image).
+#  Usage: docker compose -f deploy/wazuh/generate-certs.yml run --rm generator
+# =============================================================================
+name: kestrel-certs
+
+services:
+  generator:
+    image: wazuh/wazuh-certs-generator:0.0.2
+    hostname: wazuh-certs-generator
+    volumes:
+      - ./config/certs:/certificates
+      - ./certs.yml:/config/certs.yml

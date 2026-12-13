@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "macros.html" import alert_table, pagination %}
+{% set page_title = "Alert queue" %}
+{% block page_eyebrow %}Detections / Triage{% endblock %}
+{% block title %}Alerts{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Alert queue</h1>
+    <p class="sub">Every detection raised by Kestrel rules and synced from the Wazuh indexer. Filter, open an alert and record your triage decision.</p>
+  </div>
+  <div class="actions">
+    <button class="btn" type="button" data-refresh><svg class="icon"><use href="#i-refresh"></use></svg> Refresh</button>
+    <a class="btn" href="/settings#ingestion"><svg class="icon"><use href="#i-activity"></use></svg> Test ingestion</a>
+  </div>
+</div>
+
+<div class="chip-row" style="margin-bottom:14px">
+  <a class="chip {{ 'active' if not filters.severity }}" href="{{ query_string(request, severity=None, page=None) }}">
+    All severities <span class="n">{{ total }}</span>
+  </a>
+  {% for sev in severities %}
+    <a class="chip {{ 'active' if filters.severity == sev }}" href="{{ query_string(request, severity=sev, page=None) }}">
+      <span class="dot" style="color: var(--{{ sev }})"></span>
+      {{ sev|severity_label }} <span class="n">{{ counts[sev] }}</span>
+    </a>
+  {% endfor %}
+</div>
+
+<article class="card">
+  <div class="card-head" style="padding-bottom:12px">
+    <form class="toolbar" method="get" action="/alerts" style="width:100%">
+      {% if filters.severity %}<input type="hidden" name="severity" value="{{ filters.severity }}">{% endif %}
+      <div class="search">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+        <input class="input" type="search" name="q" value="{{ filters.q }}" placeholder="Search rule, IP, user, host…  (press /)"
+               aria-label="Search alerts" data-search-input>
+      </div>
+      <select class="select" name="status" aria-label="Filter by status" data-autofilter style="width:auto">
+        <option value="">Any status</option>
+        {% for status in statuses %}
+          <option value="{{ status }}" {{ "selected" if filters.status == status }}>{{ status|capitalize }}</option>
+        {% endfor %}
+      </select>
+      <select class="select" name="source" aria-label="Filter by source" data-autofilter style="width:auto">
+        <option value="">Any source</option>
+        <option value="kestrel" {{ "selected" if filters.source == "kestrel" }}>Kestrel engine</option>
+        <option value="wazuh" {{ "selected" if filters.source == "wazuh" }}>Wazuh indexer</option>
+      </select>
+      <button class="btn" type="submit">Apply</button>
+      {% if filters.q or filters.status or filters.source or filters.severity %}
+        <a class="btn ghost" href="/alerts">Clear</a>
+      {% endif %}
+      <span class="grow"></span>
+      <span class="faint small nobreak">{{ total|number }} matching</span>
+    </form>
+  </div>
+
+  {{ alert_table(alerts) }}
+  {% if alerts %}{{ pagination(page, pages, request, total) }}{% endif %}
+</article>
+
+<div class="callout" style="margin-top:14px">
+  <strong>Runbook:</strong> open the alert, validate the source and identity, contain if confirmed,
+  then set a status and leave a note. The next analyst sees your decision in the timeline.
+</div>
+{% endblock %}

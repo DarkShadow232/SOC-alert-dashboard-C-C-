@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Sign in · Kestrel SOC</title>
+  <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg">
+  <link rel="stylesheet" href="/static/css/kestrel.css">
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <defs>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9v5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="17" r="1.05" fill="currentColor"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="15" r="1.2" fill="currentColor"/></symbol>
+    </defs>
+  </svg>
+  <main class="auth">
+    <section class="auth-visual" aria-label="Product overview">
+      <div class="brand">
+        <img class="brand-mark" src="/static/img/logo.svg" alt="" width="38" height="38">
+        <span class="brand-text">
+          <span class="brand-name">KESTREL</span>
+          <span class="brand-sub">SOC Operations</span>
+        </span>
+      </div>
+
+      <div class="auth-copy">
+        <div class="eyebrow">Signal over noise</div>
+        <h1>Every alert.<br>One <em>pane of glass.</em></h1>
+        <p>
+          Kestrel is a small, self-hosted security operations service. Wazuh agents feed
+          the indexer, detection rules run on every event, and analysts triage what
+          matters — without a commercial SIEM licence.
+        </p>
+        <div class="auth-facts" style="margin-top:28px">
+          <div><strong>2</strong><span>Virtual machines</span></div>
+          <div><strong>5</strong><span>Detection rules</span></div>
+          <div><strong>4</strong><span>Deployment models</span></div>
+        </div>
+      </div>
+
+      <p class="small faint" style="max-width:52ch">
+        Synthetic data only. The platform is confined to team-owned VMs and the
+        TEST-NET address ranges used by the demo generator.
+      </p>
+    </section>
+
+    <section class="auth-panel">
+      <form class="auth-form" method="post" action="/login">
+        <div class="brand">
+          <img class="brand-mark" src="/static/img/logo.svg" alt="" width="38" height="38">
+          <span class="brand-text">
+            <span class="brand-name">KESTREL</span>
+            <span class="brand-sub">SOC Operations</span>
+          </span>
+        </div>
+
+        <h2>Sign in to your workspace</h2>
+        <p class="lead">Use your Kestrel account. Sessions expire after 8 hours.</p>
+
+        {% if request.query_params.get("msg") == "logged-out" %}
+          <div class="flash" style="margin-bottom:14px">
+            <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+            You have been signed out.
+          </div>
+        {% endif %}
+        {% if error %}
+          <div class="auth-error">
+            <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+            {{ error }}
+          </div>
+        {% endif %}
+
+        <input type="hidden" name="next" value="{{ next }}">
+
+        <div class="field">
+          <label for="email">Work email</label>
+          <input class="input" id="email" name="email" type="email" autocomplete="username"
+                 placeholder="analyst@kestrel.local" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input class="input" id="password" name="password" type="password"
+                 autocomplete="current-password" placeholder="••••••••••••" required>
+        </div>
+
+        <button class="btn primary block" type="submit">
+          <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+          Sign in securely
+        </button>
+
+        {% if demo_mode %}
+          <div class="demo-hint">
+            <strong class="muted">Demo workspace.</strong>
+            Administrator: <code>{{ admin_email }}</code>. The generated password is in
+            <code>.env</code> as <code>KESTREL_BOOTSTRAP_ADMIN_PASSWORD</code>;
+            run <code>make creds</code> to print it.
+          </div>
+        {% endif %}
+
+        <p class="auth-foot">
+          Protected by signed session cookies, PBKDF2 password hashing and tenant-scoped
+          queries. Machine ingestion uses per-tenant API keys.<br>
+          © {{ current_year }} Kestrel SOC · CET322 Cloud Computing
+        </p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

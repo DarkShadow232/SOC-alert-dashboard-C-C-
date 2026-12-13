@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kestrel-config
+  namespace: kestrel
+data:
+  KESTREL_INDEXER_URL: ""
+  KESTREL_WAZUH_API_URL: ""
+  KESTREL_PUBLIC_ORIGIN: http://kestrel.local:30080

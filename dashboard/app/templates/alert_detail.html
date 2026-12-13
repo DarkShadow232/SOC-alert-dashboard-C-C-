@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% from "macros.html" import severity_badge, status_badge, source_badge %}
+{% set page_title = "Alert detail" %}
+{% block page_eyebrow %}Detections / {{ alert.rule_id }}{% endblock %}
+{% block title %}{{ alert.rule_name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="row wrap" style="margin-bottom:8px">
+      {{ severity_badge(alert.severity) }}
+      {{ status_badge(alert.status) }}
+      {{ source_badge(alert.source) }}
+      {% for technique in alert.mitre %}<span class="mitre-tag">{{ technique }}</span>{% endfor %}
+    </div>
+    <h1>{{ alert.rule_name }}</h1>
+    <p class="sub">
+      <span class="mono">{{ alert.rule_id }}</span> ·
+      first seen {{ alert.ts|dt }} ·
+      {% if alert.occurrences > 1 %}{{ alert.occurrences }} occurrences{% else %}single occurrence{% endif %}
+    </p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/alerts"><svg class="icon" style="transform:rotate(180deg)"><use href="#i-chevron"></use></svg> Back to queue</a>
+    <a class="btn" href="{{ query_string(request, q=alert.src_ip or alert.rule_id, severity=None) }}"><svg class="icon"><use href="#i-search"></use></svg> Correlate</a>
+  </div>
+</div>
+
+<div class="grid-main">
+  <div class="stack">
+    <article class="card">
+      <div class="card-head"><div><h2>Detection summary</h2><div class="sub">What the engine observed</div></div></div>
+      <div class="card-body">
+        <p style="font-size:0.9rem">{{ alert.detail or "No additional detail was recorded for this alert." }}</p>
+        {% if alert.recommendation %}
+          <div class="callout" style="margin-top:14px">
+            <strong style="color:var(--text)">Recommended next step.</strong> {{ alert.recommendation }}
+          </div>
+        {% endif %}
+        <div class="meta-grid" style="margin-top:16px">
+          <div><dt>Source address</dt><dd class="mono">{{ alert.src_ip or "—" }}</dd></div>
+          <div><dt>Identity</dt><dd>{{ alert.username or "—" }}</dd></div>
+          <div><dt>Host</dt><dd class="mono">{{ alert.host or "—" }}</dd></div>
+          <div><dt>Occurrences</dt><dd>{{ alert.occurrences }}</dd></div>
+          <div><dt>First seen</dt><dd>{{ alert.ts|dt }}</dd></div>
+          <div><dt>Last seen</dt><dd>{{ alert.last_seen|dt }}</dd></div>
+          <div><dt>Assignee</dt><dd>{{ alert.assignee.name if alert.assignee else "Unassigned" }}</dd></div>
+          <div><dt>Alert ID</dt><dd class="mono small">{{ alert.id }}</dd></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><div><h2>Investigation timeline</h2><div class="sub">{{ alert.notes|length }} note(s) from the response team</div></div></div>
+      <div class="card-body">
+        <div class="timeline">
+          <div class="tl-item">
+            <span class="tl-icon"><svg class="icon"><use href="#i-alert"></use></svg></span>
+            <div class="tl-body">
+              <span class="who">Kestrel detection engine</span>
+              <div class="when">{{ alert.ts|dt }}</div>
+              <p>{{ alert.detail or alert.rule_name }}</p>
+            </div>
+          </div>
+          {% for note in alert.notes %}
+            <div class="tl-item">
+              <span class="avatar sm">{{ note.author|initials }}</span>
+              <div class="tl-body">
+                <span class="who">{{ note.author }}</span>
+                <div class="when">{{ note.created_at|dt }}</div>
+                <p>{{ note.body }}</p>
+              </div>
+            </div>
+          {% endfor %}
+          {% if alert.status != "open" %}
+            <div class="tl-item">
+              <span class="tl-icon"><svg class="icon"><use href="#i-check"></use></svg></span>
+              <div class="tl-body">
+                <span class="who">Status set to {{ alert.status }}</span>
+                <div class="when">{{ alert.last_seen|dt }}</div>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+        {% if not alert.notes %}
+          <div class="callout" style="margin-top:14px">No analyst notes yet. Use the triage panel to document your decision.</div>
+        {% endif %}
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><div><h2>Related alerts</h2><div class="sub">Same detection on this tenant</div></div></div>
+      <div class="card-body">
+        {% if related %}
+          <div class="stack" style="gap:9px">
+            {% for item in related %}
+              <a class="row between" href="/alerts/{{ item.id }}" style="gap:12px; padding:7px 0; border-bottom:1px solid var(--line-soft)">
+                <span class="row" style="min-width:0">
+                  <span class="sev-line {{ item.severity }}"></span>
+                  <span style="min-width:0">
+                    <span class="small" style="display:block">{{ item.rule_name }}</span>
+                    <span class="faint small mono">{{ item.src_ip or item.username or "—" }}</span>
+                  </span>
+                </span>
+                <span class="cell-time">{{ item.timestamp|ago }}</span>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="faint small">No other alerts for this rule yet.</p>
+        {% endif %}
+      </div>
+    </article>
+  </div>
+
+  <div class="stack">
+    {% if can_triage %}
+      <article class="card">
+        <div class="card-head"><div><h2>Triage</h2><div class="sub">Record the analyst decision</div></div></div>
+        <form class="card-body stack" method="post" action="/alerts/{{ alert.id }}/triage">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <div class="field">
+            <label for="status">Status</label>
+            <select class="select" id="status" name="status">
+              <option value="open" {{ "selected" if alert.status == "open" }}>Open — needs attention</option>
+              <option value="acknowledged" {{ "selected" if alert.status == "acknowledged" }}>Acknowledged — investigating</option>
+              <option value="closed" {{ "selected" if alert.status == "closed" }}>Closed — resolved</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="assignee">Assignee</label>
+            <select class="select" id="assignee" name="assignee_id">
+              <option value="">Unassigned</option>
+              {% for member in users %}
+                <option value="{{ member.id }}" {{ "selected" if alert.assignee_id == member.id }}>{{ member.name }} · {{ member.role }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="note">Investigation note</label>
+            <textarea class="textarea" id="note" name="note" placeholder="What did you verify? What did you contain?"></textarea>
+            <span class="hint">Notes are append-only and attributed to your account.</span>
+          </div>
+          <button class="btn primary block" type="submit">
+            <svg class="icon"><use href="#i-check"></use></svg> Save triage
+          </button>
+        </form>
+      </article>
+    {% else %}
+      <article class="card">
+        <div class="card-body">
+          <div class="callout warn">Your viewer role is read-only. Ask an administrator for the analyst role to triage alerts.</div>
+        </div>
+      </article>
+    {% endif %}
+
+    <article class="card">
+      <div class="card-head"><div><h2>Alert metadata</h2></div></div>
+      <div class="card-body">
+        <div class="kv">
+          <div class="kv-row"><span class="k">Severity level</span><span class="v">{{ alert.level }}/15</span></div>
+          <div class="kv-row"><span class="k">Source</span><span class="v">{{ alert.source }}</span></div>
+          <div class="kv-row"><span class="k">Rule</span><span class="v">{{ alert.rule_id }}</span></div>
+          {% if alert.event_id %}<div class="kv-row"><span class="k">Event</span><span class="v">{{ alert.event_id }}</span></div>{% endif %}
+          {% if alert.wazuh_doc_id %}<div class="kv-row"><span class="k">Wazuh doc</span><span class="v">{{ alert.wazuh_doc_id }}</span></div>{% endif %}
+          <div class="kv-row"><span class="k">Tenant</span><span class="v">{{ tenant.slug }}</span></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-body">
+        <div class="callout">
+          <strong style="color:var(--text)">Synthetic-data notice.</strong>
+          Events in this workspace are generated on TEST-NET ranges. Never place real credentials or patient data in the demo stream.
+        </div>
+      </div>
+    </article>
+  </div>
+</div>
+{% endblock %}

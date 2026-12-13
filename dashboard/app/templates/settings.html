@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% set page_title = "Workspace settings" %}
+{% block page_eyebrow %}Administration / {{ tenant.slug }}{% endblock %}
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Workspace settings</h1>
+    <p class="sub">Tenant identity, people, machine credentials and integrations. Secrets are shown once and stored only as SHA-256 hashes.</p>
+  </div>
+  <div class="actions">
+    <span class="badge neutral">{{ role|capitalize }} role</span>
+    {% if role == "admin" %}<a class="btn" href="/audit"><svg class="icon"><use href="#i-list"></use></svg> Audit trail</a>{% endif %}
+  </div>
+</div>
+
+<div class="grid-main">
+  <div class="stack">
+    <article class="card" id="workspace">
+      <div class="card-head"><div><h2>Workspace</h2><div class="sub">Tenant isolation boundary</div></div></div>
+      <div class="card-body">
+        <div class="meta-grid">
+          <div><dt>Name</dt><dd>{{ tenant.name }}</dd></div>
+          <div><dt>Slug</dt><dd class="mono">{{ tenant.slug }}</dd></div>
+          <div><dt>Plan</dt><dd>{{ usage.plan|capitalize }}</dd></div>
+          <div><dt>Retention</dt><dd>{{ usage.retention_days }} days</dd></div>
+          <div><dt>Events (30d)</dt><dd>{{ usage.events_30d|number }}</dd></div>
+          <div><dt>Alerts (30d)</dt><dd>{{ usage.alerts_30d|number }}</dd></div>
+        </div>
+        <div class="callout" style="margin-top:13px">
+          Every query in Kestrel is scoped by <span class="mono">tenant_id</span>. Users belong to one
+          workspace; analysts cannot read another tenant's events, alerts or audit entries.
+        </div>
+      </div>
+    </article>
+
+    <article class="card" id="members">
+      <div class="card-head"><div><h2>Members</h2><div class="sub">{{ members|length }} account(s) in this workspace</div></div></div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Member</th><th>Email</th><th>Role</th><th>Last sign-in</th><th>State</th></tr></thead>
+          <tbody>
+            {% for member in members %}
+              <tr>
+                <td><div class="row"><span class="avatar sm">{{ member.name|initials }}</span><span class="primary">{{ member.name }}</span></div></td>
+                <td class="mono small">{{ member.email }}</td>
+                <td><span class="badge {{ 'high' if member.role == 'admin' else 'low' if member.role == 'analyst' else 'neutral' }}">{{ member.role }}</span></td>
+                <td class="cell-time">{{ member.last_login_at|ago if member.last_login_at else "never" }}</td>
+                <td><span class="status-dot {{ 'ok' if member.is_active else 'bad' }}">{{ "Active" if member.is_active else "Disabled" }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if role == "admin" %}
+        <div class="card-body" style="border-top:1px solid var(--line-soft)">
+          {% if new_user_password %}
+            <div class="flash" style="border-color:rgba(243,180,95,.3); background:rgba(243,180,95,.06); color:var(--accent)">
+              <svg class="icon"><use href="#i-key"></use></svg>
+              <span>Temporary password for <strong>{{ new_user_email }}</strong>:
+                <code style="user-select:all">{{ new_user_password }}</code> — copy it now.</span>
+            </div>
+          {% endif %}
+          <h3 style="margin-bottom:11px">Add a member</h3>
+          <form method="post" action="/settings/users" class="form-grid">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <div class="field"><label for="member-name">Full name</label><input class="input" id="member-name" name="name" required placeholder="Amina Yusuf"></div>
+            <div class="field"><label for="member-email">Email</label><input class="input" id="member-email" name="email" type="email" required placeholder="amina@kestrel.local"></div>
+            <div class="field"><label for="member-role">Role</label>
+              <select class="select" id="member-role" name="role">
+                <option value="analyst">Analyst — triage and notes</option>
+                <option value="viewer">Viewer — read only</option>
+                <option value="admin">Administrator — full control</option>
+              </select>
+            </div>
+            <div class="field"><label for="member-password">Password (optional)</label><input class="input" id="member-password" name="password" type="password" placeholder="Leave blank to generate"></div>
+            <div class="span-2"><button class="btn primary" type="submit"><svg class="icon"><use href="#i-plus"></use></svg> Create member</button></div>
+          </form>
+        </div>
+      {% endif %}
+    </article>
+
+    <article class="card" id="keys">
+      <div class="card-head"><div><h2>Ingestion API keys</h2><div class="sub">Machine credentials, scoped to this tenant</div></div></div>
+      {% if new_key %}
+        <div class="card-body" style="padding-bottom:0">
+          <div class="flash" style="border-color:rgba(243,180,95,.3); background:rgba(243,180,95,.06); color:var(--accent)">
+            <svg class="icon"><use href="#i-key"></use></svg>
+            <span>
+              New key <strong>{{ new_key_name }}</strong>:
+              <code style="user-select:all">{{ new_key }}</code>
+              <button class="btn sm ghost" type="button" data-copy="{{ new_key }}" style="margin-left:6px">Copy</button>
+            </span>
+          </div>
+        </div>
+      {% endif %}
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Name</th><th>Prefix</th><th>Created by</th><th>Last used</th><th>State</th><th></th></tr></thead>
+          <tbody>
+            {% for key in api_keys %}
+              <tr>
+                <td class="primary">{{ key.name }}</td>
+                <td class="mono small">{{ key.prefix }}…</td>
+                <td class="small muted">{{ key.created_by or "system" }}</td>
+                <td class="cell-time">{{ key.last_used_at|ago if key.last_used_at else "never" }}</td>
+                <td><span class="badge {{ 'closed' if not key.revoked_at else 'critical' }}">{{ "Active" if not key.revoked_at else "Revoked" }}</span></td>
+                <td>
+                  {% if role == "admin" and not key.revoked_at %}
+                    <form method="post" action="/settings/keys/{{ key.id }}/revoke" data-confirm="Revoke this API key? Producers using it will be rejected immediately.">
+                      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                      <button class="btn sm danger" type="submit">Revoke</button>
+                    </form>
+                  {% endif %}
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="6" class="faint small">No API keys yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if role == "admin" %}
+        <div class="card-body" style="border-top:1px solid var(--line-soft)">
+          <form method="post" action="/settings/keys" class="row wrap" style="align-items:flex-end">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <div class="field grow" style="min-width:220px"><label for="key-name">New key name</label><input class="input" id="key-name" name="name" placeholder="client-vm-forwarder" required></div>
+            <button class="btn primary" type="submit"><svg class="icon"><use href="#i-plus"></use></svg> Create key</button>
+          </form>
+        </div>
+      {% endif %}
+    </article>
+
+    <article class="card" id="ingestion">
+      <div class="card-head"><div><h2>Send an event</h2><div class="sub">HTTP JSON · per-tenant API key</div></div><a class="card-link" href="/api/docs" target="_blank" rel="noopener">API reference</a></div>
+      <div class="card-body">
+        <div class="code-block">
+          <button class="btn sm ghost copy" type="button" data-copy='curl -sS -X POST {{ endpoint }} -H "Content-Type: application/json" -H "X-API-Key: $KESTREL_API_KEY" -d &apos;{"event_type":"login_failed","username":"maya","src_ip":"203.0.113.66","host":"kestrel-client"}&apos;'>Copy</button>
+          <pre>curl -sS -X POST {{ endpoint }} \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: $KESTREL_API_KEY" \
+  -d '{"event_type":"login_failed",
+       "username":"maya",
+       "src_ip":"203.0.113.66",
+       "host":"kestrel-client"}'</pre>
+        </div>
+        <div class="meta-grid" style="margin-top:13px">
+          <div><dt>Canonical types</dt><dd class="mono small">login_failed · login_success · http_request · sudo</dd></div>
+          <div><dt>Rate limit</dt><dd>600 events/min per key + address</dd></div>
+          <div><dt>Accepted aliases</dt><dd class="small">failed_login, auth_success, request…</dd></div>
+          <div><dt>Response</dt><dd><span class="mono small">202</span> with raised alerts</dd></div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="stack">
+    <article class="card">
+      <div class="card-head"><div><h2>Platform status</h2><div class="sub">Live dependency checks</div></div>
+        {% if role == "admin" %}
+          <form method="post" action="/settings/sync" data-confirm="Pull recent Wazuh alerts into this workspace?">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <button class="btn sm" type="submit"><svg class="icon" style="width:13px;height:13px"><use href="#i-refresh"></use></svg> Sync</button>
+          </form>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        <div class="kv">
+          <div class="kv-row"><span class="k">PostgreSQL</span><span class="status-dot {{ 'ok' if db_health.database == 'ok' else 'bad' }}">{{ db_health.database }}</span></div>
+          <div class="kv-row"><span class="k">Redis cache</span><span class="status-dot {{ 'ok' if cache_health.status == 'ok' else 'warn' }}">{{ cache_health.status }}</span></div>
+          <div class="kv-row"><span class="k">Wazuh indexer</span><span class="status-dot {{ 'ok' if indexer.status == 'ok' else 'bad' }}">{{ indexer.status }}</span></div>
+          {% if indexer.state %}<div class="kv-row"><span class="k">Cluster state</span><span class="v">{{ indexer.state }}</span></div>{% endif %}
+          {% if indexer.version %}<div class="kv-row"><span class="k">Indexer version</span><span class="v">{{ indexer.version }}</span></div>{% endif %}
+          <div class="kv-row"><span class="k">Detections</span><span class="v">{{ rules_count|default(5) }} rules</span></div>
+        </div>
+        {% if indexer.error %}
+          <div class="callout warn" style="margin-top:11px">{{ indexer.error }}</div>
+        {% endif %}
+      </div>
+    </article>
+
+    <article class="card" id="integration">
+      <div class="card-head"><div><h2>Integrations</h2><div class="sub">Read-only connections</div></div></div>
+      <div class="card-body">
+        <div class="kv">
+          <div class="kv-row"><span class="k">Indexer URL</span><span class="v">{{ indexer.url or "not configured" }}</span></div>
+          <div class="kv-row"><span class="k">Manager API</span><span class="v">{{ wazuh_url or "not configured" }}</span></div>
+          <div class="kv-row"><span class="k">Tenant field</span><span class="v">kestrel.tenant</span></div>
+          <div class="kv-row"><span class="k">Mode</span><span class="v">read-only</span></div>
+        </div>
+        <div class="divider"></div>
+        <p class="faint small">
+          The dashboard polls <span class="mono">wazuh-alerts-*</span> and materialises documents into
+          PostgreSQL with a unique document id. Duplicate polls are idempotent and safe across replicas.
+        </p>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><div><h2>Security posture</h2><div class="sub">Enabled controls</div></div></div>
+      <div class="card-body">
+        <div class="strengths stack" style="gap:9px">
+          {% for item in [
+            "PBKDF2-HMAC-SHA256 (260k iterations)",
+            "Signed HttpOnly session cookies",
+            "CSRF token on every state change",
+            "Tenant-scoped query guard",
+            "Per-tenant hashed API keys",
+            "Nginx edge rate limiting",
+            "Audit trail on triage and admin"
+          ] %}
+            <div class="row" style="gap:8px; font-size:0.78rem; color:var(--muted)">
+              <svg class="icon" style="width:14px;height:14px;color:var(--ok)"><use href="#i-check"></use></svg> {{ item }}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-body">
+        <div class="callout critical">
+          <strong>Never commit secrets.</strong> Generate credentials with <span class="mono">make bootstrap</span>
+          and keep <span class="mono">.env</span> out of Git. Rotate the bootstrap key after the demonstration.
+        </div>
+      </div>
+    </article>
+  </div>
+</div>
+{% endblock %}

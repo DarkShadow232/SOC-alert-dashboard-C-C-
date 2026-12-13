@@ -1,0 +1,161 @@
+{# Reusable UI fragments. Import with: {% from "macros.html" import severity_badge %} #}
+
+{% macro severity_badge(severity) -%}
+  <span class="badge {{ severity }}">{{ severity|severity_label }}</span>
+{%- endmacro %}
+
+{% macro status_badge(status) -%}
+  <span class="badge {{ status }}"><span class="dot"></span>{{ status|capitalize }}</span>
+{%- endmacro %}
+
+{% macro source_badge(source) -%}
+  {% if source == "wazuh" %}
+    <span class="badge wazuh">Wazuh</span>
+  {% else %}
+    <span class="badge neutral">Kestrel</span>
+  {% endif %}
+{%- endmacro %}
+
+{% macro alert_table(alerts, empty_title="No alerts match this view", empty_text="Adjust the filters or wait for the detection engine to raise new alerts.") -%}
+  {% if alerts %}
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th style="width:22px"></th>
+            <th>Severity</th>
+            <th>Detection</th>
+            <th>Source</th>
+            <th>Identity</th>
+            <th>Host</th>
+            <th>Status</th>
+            <th>First seen</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="alerts-tbody">
+          {% for alert in alerts %}
+            <tr class="row-link" data-href="/alerts/{{ alert.id }}" tabindex="0">
+              <td><span class="sev-line {{ alert.severity }}"></span></td>
+              <td>{{ severity_badge(alert.severity) }}</td>
+              <td>
+                <div class="primary">{{ alert.rule_name }}</div>
+                <div class="secondary">
+                  {{ alert.rule_id }}
+                  {% for technique in alert.mitre %}<span class="mitre-tag">{{ technique }}</span>{% endfor %}
+                  {% if alert.occurrences > 1 %}<span class="secondary">×{{ alert.occurrences }}</span>{% endif %}
+                </div>
+              </td>
+              <td>
+                <div class="cell-ip">{{ alert.src_ip or "—" }}</div>
+                <div class="secondary">{{ source_badge(alert.source) }}</div>
+              </td>
+              <td>{{ alert.username or "—" }}</td>
+              <td class="cell-ip">{{ alert.host or "—" }}</td>
+              <td>{{ status_badge(alert.status) }}</td>
+              <td><div class="cell-time">{{ alert.timestamp|dt("%d %b · %H:%M") }}</div><div class="secondary" data-ts="{{ alert.timestamp }}">{{ alert.timestamp|ago }}</div></td>
+              <td><svg class="icon chev" aria-hidden="true"><use href="#i-chevron"></use></svg></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty">
+      <div class="glyph"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></div>
+      <h3>{{ empty_title }}</h3>
+      <p>{{ empty_text }}</p>
+    </div>
+  {% endif %}
+{%- endmacro %}
+
+{% macro donut(severity_counts, total) -%}
+  {% set colors = {"critical": "var(--critical)", "high": "var(--high)", "medium": "var(--medium)", "low": "var(--low)", "info": "var(--info)"} %}
+  <div class="donut-wrap">
+    <div class="donut-center">
+      <svg class="donut" viewBox="0 0 120 120" aria-label="Alerts by severity">
+        <circle class="track" cx="60" cy="60" r="48" pathLength="100"></circle>
+        {% set ns = namespace(offset=0) %}
+        {% for severity in ["critical", "high", "medium", "low", "info"] %}
+          {% set count = severity_counts[severity] or 0 %}
+          {% if count and total %}
+            {% set pct = (count / total * 100) %}
+            <circle cx="60" cy="60" r="48" pathLength="100"
+                    stroke="{{ colors[severity] }}"
+                    stroke-dasharray="{{ '%.3f'|format(pct) }} {{ '%.3f'|format(100 - pct) }}"
+                    stroke-dashoffset="{{ '%.3f'|format(-ns.offset) }}"
+                    stroke-linecap="butt"></circle>
+            {% set ns.offset = ns.offset + pct %}
+          {% endif %}
+        {% endfor %}
+      </svg>
+      <div class="total"><strong>{{ total|number }}</strong><span>alerts</span></div>
+    </div>
+    <div class="legend">
+      {% for severity in ["critical", "high", "medium", "low", "info"] %}
+        <div class="legend-row">
+          <span class="swatch" style="background:{{ colors[severity] }}"></span>
+          <span>{{ severity|severity_label }}</span>
+          <span class="num">{{ (severity_counts[severity] or 0)|number }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{%- endmacro %}
+
+{% macro sparkline(timeline, max_bucket) -%}
+  {% set n = timeline|length %}
+  {% set ns = namespace(points="", first="") %}
+  {% for bucket in timeline %}
+    {% set x = (loop.index0 * 100 / (n - 1)) if n > 1 else 0 %}
+    {% set y = 34 - (bucket.count / max_bucket * 29) %}
+    {% set ns.points = ns.points ~ ("%.2f"|format(x)) ~ "," ~ ("%.2f"|format(y)) ~ " " %}
+    {% if loop.first %}{% set ns.first = "%.2f"|format(x) %}{% endif %}
+  {% endfor %}
+  <div class="chart-wrap">
+    <svg class="spark" viewBox="0 0 100 36" preserveAspectRatio="none" role="img" aria-label="Alerts over time">
+      <defs>
+        <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="rgba(47,214,189,0.28)"></stop>
+          <stop offset="100%" stop-color="rgba(47,214,189,0)"></stop>
+        </linearGradient>
+      </defs>
+      {% for line in [9, 18, 27] %}
+        <line class="grid-line" x1="0" y1="{{ line }}" x2="100" y2="{{ line }}"></line>
+      {% endfor %}
+      <polygon class="area" points="{{ '%.2f'|format(0) }},34 {{ ns.points }}100,34"></polygon>
+      <polyline class="line" points="{{ ns.points }}"></polyline>
+    </svg>
+    <div class="spark-legend">
+      <span>{{ timeline[0].ts|dt("%d %b %H:%M") if n else "" }}</span>
+      <span>peak {{ max_bucket|number }}/h</span>
+      <span>now</span>
+    </div>
+  </div>
+{%- endmacro %}
+
+{% macro empty_state(title, text, href=None, action=None) -%}
+  <div class="empty">
+    <div class="glyph"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></div>
+    <h3>{{ title }}</h3>
+    <p>{{ text }}</p>
+    {% if href and action %}<a class="btn sm" href="{{ href }}">{{ action }}</a>{% endif %}
+  </div>
+{%- endmacro %}
+
+{% macro pagination(page, pages, request, total) -%}
+  <div class="pagination">
+    <span>{{ total|number }} result{{ "" if total == 1 else "s" }} · page {{ page }} of {{ pages }}</span>
+    <div class="pages">
+      {% if page > 1 %}<a href="{{ query_string(request, page=page-1) }}" aria-label="Previous page">Prev</a>{% endif %}
+      {% for number in range([1, page-2]|max, [pages, page+2]|min + 1) %}
+        {% if number == page %}
+          <span class="cur">{{ number }}</span>
+        {% else %}
+          <a href="{{ query_string(request, page=number) }}">{{ number }}</a>
+        {% endif %}
+      {% endfor %}
+      {% if page < pages %}<a href="{{ query_string(request, page=page+1) }}" aria-label="Next page">Next</a>{% endif %}
+    </div>
+  </div>
+{%- endmacro %}

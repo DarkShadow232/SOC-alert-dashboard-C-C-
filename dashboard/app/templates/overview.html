@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% from "macros.html" import severity_badge, status_badge, donut, sparkline, source_badge %}
+{% set page_title = "Security overview" %}
+{% block page_eyebrow %}Operations / {{ "24 hours" if hours == 24 else hours ~ " hours" }}{% endblock %}
+{% block title %}Overview{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Good to see you, {{ user.name.split()[0] }}.</h1>
+    <p class="sub">
+      Here is the alert posture for <strong>{{ tenant.name }}</strong> over the last {{ hours }} hours.
+      Detections run server-side; every row is tenant-isolated.
+    </p>
+  </div>
+  <div class="actions">
+    <div class="chip-row">
+      <a class="chip {{ 'active' if hours == 24 }}" href="/?hours=24">24h</a>
+      <a class="chip {{ 'active' if hours == 72 }}" href="/?hours=72">3d</a>
+      <a class="chip {{ 'active' if hours == 168 }}" href="/?hours=168">7d</a>
+    </div>
+    <a class="btn primary" href="/alerts">
+      <svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg>
+      Triage queue
+    </a>
+  </div>
+</div>
+
+<section class="kpis" aria-label="Key indicators">
+  <article class="kpi">
+    <div class="kpi-top"><span>Open alerts</span><span class="icon-wrap"><svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg></span></div>
+    <div class="kpi-value">{{ data.kpis.open_alerts|number }}</div>
+    <div class="kpi-sub"><span class="{{ 'up' if data.kpis.open_alerts else 'ok' }}">{{ data.status_counts.acknowledged }} acknowledged</span> · {{ data.status_counts.closed }} closed</div>
+  </article>
+  <article class="kpi">
+    <div class="kpi-top"><span>Critical &amp; high</span><span class="icon-wrap crit"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></span></div>
+    <div class="kpi-value">{{ data.kpis.critical_alerts|number }}</div>
+    <div class="kpi-sub"><span class="{{ 'up' if data.kpis.critical_alerts else 'ok' }}">{{ "Escalation required" if data.kpis.critical_alerts else "No escalation pending" }}</span></div>
+  </article>
+  <article class="kpi">
+    <div class="kpi-top"><span>Events evaluated</span><span class="icon-wrap blue"><svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg></span></div>
+    <div class="kpi-value">{{ data.kpis.events|number }}</div>
+    <div class="kpi-sub"><span class="ok">5 rules</span> · window {{ hours }}h</div>
+  </article>
+  <article class="kpi">
+    <div class="kpi-top"><span>Agents online</span><span class="icon-wrap warn"><svg class="icon" aria-hidden="true"><use href="#i-server"></use></svg></span></div>
+    <div class="kpi-value">{{ data.kpis.agents_online }}<span class="faint" style="font-size:1rem">/{{ data.kpis.agents_total }}</span></div>
+    <div class="kpi-sub"><span class="{{ 'ok' if data.kpis.agents_online == data.kpis.agents_total and data.kpis.agents_total else 'up' }}">
+      {{ "Fleet healthy" if data.kpis.agents_online == data.kpis.agents_total and data.kpis.agents_total else "Check connectivity" }}
+    </span></div>
+  </article>
+</section>
+
+<section class="grid-2">
+  <article class="card">
+    <div class="card-head">
+      <div><h2>Alert activity</h2><div class="sub">Alerts raised per hour · peak {{ max_bucket }}/h</div></div>
+      <a class="card-link" href="/alerts">View alerts <svg class="icon" style="width:13px;height:13px"><use href="#i-chevron"></use></svg></a>
+    </div>
+    <div class="card-body">{{ sparkline(data.timeline, max_bucket) }}</div>
+  </article>
+
+  <article class="card">
+    <div class="card-head">
+      <div><h2>Severity mix</h2><div class="sub">{{ total_alerts }} alerts in window</div></div>
+    </div>
+    <div class="card-body">{{ donut(data.severity_counts, total_alerts) }}</div>
+  </article>
+</section>
+
+<section class="grid-main">
+  <article class="card">
+    <div class="card-head">
+      <div><h2>Latest alerts</h2><div class="sub">Newest detections first, across Kestrel and Wazuh sources</div></div>
+      <a class="card-link" href="/alerts">Open queue <svg class="icon" style="width:13px;height:13px"><use href="#i-chevron"></use></svg></a>
+    </div>
+    <div class="card-body flush">
+      {% if data.recent_alerts %}
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th></th><th>Severity</th><th>Detection</th><th>Source</th><th>Status</th><th>First seen</th></tr></thead>
+            <tbody>
+              {% for alert in data.recent_alerts %}
+                <tr class="row-link" data-href="/alerts/{{ alert.id }}" tabindex="0">
+                  <td><span class="sev-line {{ alert.severity }}"></span></td>
+                  <td>{{ severity_badge(alert.severity) }}</td>
+                  <td>
+                    <div class="primary">{{ alert.rule_name }}</div>
+                    <div class="secondary">{{ alert.src_ip or "pending" }} {% for t in alert.mitre %}<span class="mitre-tag">{{ t }}</span>{% endfor %}</div>
+                  </td>
+                  <td>{{ source_badge(alert.source) }}</td>
+                  <td>{{ status_badge(alert.status) }}</td>
+                  <td class="cell-time" data-ts="{{ alert.timestamp }}">{{ alert.timestamp|ago }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty"><div class="glyph"><svg class="icon"><use href="#i-shield"></use></svg></div><h3>No alerts yet</h3><p>Send a synthetic event with the ingestion API to exercise the detection engine.</p></div>
+      {% endif %}
+    </div>
+  </article>
+
+  <div class="stack">
+    <article class="card">
+      <div class="card-head"><div><h2>Top talkers</h2><div class="sub">Distinct source addresses, {{ hours }}h</div></div></div>
+      <div class="card-body">
+        {% if data.top_sources %}
+          {% set max_source = data.top_sources|map(attribute="count")|max %}
+          <div class="hbar">
+            {% for source in data.top_sources %}
+              <div class="hbar-row">
+                <span class="ip" title="{{ source.ip }}">{{ source.ip }}</span>
+                <span class="hbar-track"><span class="hbar-fill" style="width: {{ (source.count / max_source * 100)|round|int }}%"></span></span>
+                <span class="num">{{ source.count|number }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="faint small">No events with a source address in this window.</p>
+        {% endif %}
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><div><h2>ATT&amp;CK coverage</h2><div class="sub">Techniques observed in alerts</div></div><a class="card-link" href="/detections">Rules</a></div>
+      <div class="card-body">
+        {% if data.mitre_counts %}
+          <div class="legend">
+            {% for technique, count in data.mitre_counts %}
+              <div class="legend-row"><span class="mitre-tag">{{ technique }}</span><span class="num">{{ count }}</span></div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="faint small">No ATT&amp;CK-tagged alerts in this window.</p>
+        {% endif %}
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><div><h2>Fleet</h2><div class="sub">Wazuh agents reporting</div></div><a class="card-link" href="/agents">All</a></div>
+      <div class="card-body">
+        {% for agent in data.agents[:4] %}
+          <div class="row between" style="padding:5px 0">
+            <span class="row"><span class="status-dot {{ 'ok' if agent.status == 'active' else 'warn' }}">{{ agent.name }}</span></span>
+            <span class="mono faint small">{{ agent.ip or "—" }}</span>
+          </div>
+        {% else %}
+          <p class="faint small">No agents enrolled. Register the client VM in <span class="mono">ossec.conf</span>.</p>
+        {% endfor %}
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="grid-3">
+  <article class="card">
+    <div class="card-head"><div><h2>Signal path</h2><div class="sub">Hybrid topology, all stages</div></div></div>
+    <div class="card-body">
+      <div class="kv">
+        <div class="kv-row"><span class="k">Client VM</span><span class="v">wazuh-agent → 1514/tcp</span></div>
+        <div class="kv-row"><span class="k">Server VM</span><span class="v">manager → indexer :9200</span></div>
+        <div class="kv-row"><span class="k">Dashboard</span><span class="v">minikube · 2 replicas</span></div>
+        <div class="kv-row"><span class="k">Triage store</span><span class="v">PostgreSQL on VM</span></div>
+      </div>
+    </div>
+  </article>
+  <article class="card">
+    <div class="card-head"><div><h2>Rule volume</h2><div class="sub">Fired alerts by detection</div></div></div>
+    <div class="card-body">
+      {% if data.rule_counts %}
+        {% set max_rule = data.rule_counts|map(attribute="1")|max %}
+        <div class="hbar">
+          {% for name, count in data.rule_counts %}
+            <div class="hbar-row" style="grid-template-columns: 1fr 1fr 30px">
+              <span class="ip" title="{{ name }}">{{ name }}</span>
+              <span class="hbar-track"><span class="hbar-fill" style="width:{{ (count / max_rule * 100)|round|int }}%"></span></span>
+              <span class="num">{{ count }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="faint small">No detections fired in this window.</p>
+      {% endif %}
+    </div>
+  </article>
+  <article class="card">
+    <div class="card-head"><div><h2>Quick actions</h2><div class="sub">Common analyst paths</div></div></div>
+    <div class="card-body stack" style="gap:8px">
+      <a class="btn block" href="/alerts?status=open"><svg class="icon"><use href="#i-bell"></use></svg> Work the open queue</a>
+      <a class="btn block" href="/agents"><svg class="icon"><use href="#i-server"></use></svg> Inspect the fleet</a>
+      <a class="btn block" href="/settings"><svg class="icon"><use href="#i-key"></use></svg> Create an ingest key</a>
+      <a class="btn block" href="/api/docs" target="_blank" rel="noopener"><svg class="icon"><use href="#i-external"></use></svg> Open API reference</a>
+    </div>
+  </article>
+</section>
+{% endblock %}

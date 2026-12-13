@@ -1,0 +1,69 @@
+# =============================================================================
+# Kestrel SOC - detection rules
+# Tune thresholds here; the engine reloads the file on process start.
+# Severity: info | low | medium | high | critical
+# =============================================================================
+version: 1
+rules:
+  - id: KST-001
+    name: Brute-force login burst
+    type: failed_logins
+    severity: high
+    mitre: ["T1110"]
+    window_seconds: 60
+    threshold: 5
+    cooldown_seconds: 300
+    description: Five or more failed logins from one source address within 60 seconds.
+    recommendation: >-
+      Confirm the source is not a known scanner, block the address at the edge
+      firewall, verify whether any attempt succeeded, and reset credentials if so.
+
+  - id: KST-002
+    name: Successful login inside the quiet-hours window
+    type: unusual_hour
+    severity: medium
+    mitre: ["T1078"]
+    hour_start: 0
+    hour_end: 5
+    cooldown_seconds: 3600
+    description: A successful authentication between 00:00 and 05:00 UTC.
+    recommendation: >-
+      Contact the account owner, confirm the session was expected, and review
+      commands executed in the following 30 minutes.
+
+  - id: KST-003
+    name: HTTP request spike from one source
+    type: request_spike
+    severity: medium
+    mitre: ["T1499"]
+    window_seconds: 60
+    threshold: 40
+    cooldown_seconds: 600
+    description: More than 40 requests from one address within 60 seconds.
+    recommendation: >-
+      Check upstream rate limits and cache hit ratio; apply a temporary Nginx
+      limit_req rule if the burst is abusive.
+
+  - id: KST-004
+    name: New source address for an established user
+    type: new_source
+    severity: low
+    mitre: ["T1078"]
+    lookback_seconds: 2592000
+    cooldown_seconds: 86400
+    description: A user successfully authenticates from an address never seen in 30 days.
+    recommendation: >-
+      Verify with the user (travel, new VPN exit). If unconfirmed, force a
+      password reset and revoke active sessions.
+
+  - id: KST-005
+    name: Privileged account interactive login
+    type: privileged_login
+    severity: high
+    mitre: ["T1078.003"]
+    usernames: ["root", "admin", "administrator", "sudo", "system"]
+    cooldown_seconds: 900
+    description: A privileged account authenticated successfully on a monitored host.
+    recommendation: >-
+      Confirm the change ticket, verify MFA and source address, and inspect the
+      session transcript for privilege escalation or persistence.

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% set page_title = "Audit trail" %}
+{% block page_eyebrow %}Governance / Accountability{% endblock %}
+{% block title %}Audit{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Audit trail</h1>
+    <p class="sub">Security-relevant actions in this tenant: sign-ins, triage changes, key lifecycle and administrative work. The latest 100 entries are shown.</p>
+  </div>
+  <div class="actions">
+    <span class="chip"><svg class="icon" style="width:13px;height:13px"><use href="#i-lock"></use></svg> Tenant-scoped</span>
+  </div>
+</div>
+
+<article class="card">
+  <div class="card-head"><div><h2>Recent activity</h2><div class="sub">Append-only, attributed to the acting identity</div></div></div>
+  {% if entries %}
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th>Detail</th><th>Address</th></tr></thead>
+        <tbody>
+          {% for entry in entries %}
+            <tr>
+              <td><div class="cell-time">{{ entry.created_at|dt("%d %b %H:%M:%S") }}</div><div class="secondary" data-ts="{{ entry.created_at.isoformat() }}Z">{{ entry.created_at|ago }}</div></td>
+              <td>
+                <div class="row"><span class="avatar sm">{{ entry.actor|initials }}</span><span class="small">{{ entry.actor }}</span></div>
+              </td>
+              <td><span class="badge neutral mono">{{ entry.action }}</span></td>
+              <td class="mono small">{{ entry.target or "—" }}</td>
+              <td class="small muted" style="max-width:320px">{{ entry.detail or "—" }}</td>
+              <td class="cell-ip">{{ entry.ip or "—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty"><div class="glyph"><svg class="icon"><use href="#i-list"></use></svg></div><h3>No audit entries yet</h3><p>Actions will appear as soon as the workspace is used.</p></div>
+  {% endif %}
+</article>
+
+<div class="callout" style="margin-top:14px">
+  <strong>Why this matters in a SOC.</strong> Triage decisions must be attributable. The audit log stores
+  the actor, source address and a short detail string; it is written in the same transaction as the
+  change it records.
+</div>
+{% endblock %}

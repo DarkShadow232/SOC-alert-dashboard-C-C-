@@ -1,0 +1,44 @@
+[Unit]
+Description=Kestrel SOC dashboard (FastAPI)
+Documentation=https://github.com/your-org/kestrel-soc
+After=network-online.target postgresql.service
+Wants=network-online.target
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=kestrel
+Group=kestrel
+WorkingDirectory=/opt/kestrel/dashboard
+EnvironmentFile=/etc/kestrel/kestrel.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/kestrel/dashboard/.venv/bin/uvicorn app.main:app \
+  --host 127.0.0.1 --port 8000 \
+  --proxy-headers --forwarded-allow-ips 127.0.0.1 \
+  --no-server-header --workers 2
+Restart=on-failure
+RestartSec=4
+TimeoutStopSec=30
+KillSignal=SIGTERM
+
+# Hardening: the application only needs its own code and /var/lib/kestrel.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ReadWritePaths=/var/lib/kestrel
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,94 @@
+<!--
+  Kestrel SOC - local Wazuh rules (IDs 100100-100199).
+
+  These rules turn the synthetic client feed into Wazuh alerts that carry the
+  tenant slug (data.tenant). The dashboard imports them read-only and merges
+  them with the alerts raised by its own Python detection engine.
+
+  ATT&CK mapping is deliberately conservative: only techniques we actually
+  demonstrate are tagged.
+-->
+<group name="kestrel,">
+
+  <rule id="100100" level="0">
+    <decoded_as>kestrel-demo</decoded_as>
+    <description>Kestrel synthetic event</description>
+  </rule>
+
+  <!-- Failed authentication: single event. -->
+  <rule id="100110" level="5">
+    <if_sid>100100</if_sid>
+    <field name="event">^login_failed$</field>
+    <description>Kestrel: failed login for $(user) from $(srcip)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+
+  <!-- Five failures from one source inside a minute = brute force. -->
+  <rule id="100111" level="10" frequency="5" timeframe="60">
+    <if_matched_sid>100110</if_matched_sid>
+    <same_source_ip />
+    <description>Kestrel: brute-force authentication burst from $(srcip)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+
+  <!-- Successful authentication: baseline signal. -->
+  <rule id="100120" level="3">
+    <if_sid>100100</if_sid>
+    <field name="event">^login_success$</field>
+    <description>Kestrel: successful login for $(user) from $(srcip)</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+  </rule>
+
+  <!-- Successful login during the quiet hours. -->
+  <rule id="100121" level="7">
+    <if_sid>100120</if_sid>
+    <time>12:00 am - 5:00 am</time>
+    <description>Kestrel: quiet-hours login for $(user) from $(srcip)</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+  </rule>
+
+  <!-- Privileged account authenticated. -->
+  <rule id="100125" level="10">
+    <if_sid>100120</if_sid>
+    <field name="user">^root$|^admin$|^administrator$</field>
+    <description>Kestrel: privileged login for $(user) from $(srcip)</description>
+    <mitre>
+      <id>T1078.003</id>
+    </mitre>
+  </rule>
+
+  <!-- HTTP request volume: single event is level 0, correlation is the signal. -->
+  <rule id="100130" level="0">
+    <if_sid>100100</if_sid>
+    <field name="event">^http_request$</field>
+    <description>Kestrel: HTTP request from $(srcip)</description>
+  </rule>
+
+  <rule id="100131" level="7" frequency="40" timeframe="60">
+    <if_matched_sid>100130</if_matched_sid>
+    <same_source_ip />
+    <description>Kestrel: request spike from $(srcip) (40+ in 60s)</description>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+  </rule>
+
+  <!-- Local privilege escalation via sudo. -->
+  <rule id="100140" level="8">
+    <if_sid>100100</if_sid>
+    <field name="event">^sudo$</field>
+    <description>Kestrel: sudo activity by $(user) on $(host)</description>
+    <mitre>
+      <id>T1548</id>
+    </mitre>
+  </rule>
+
+</group>
