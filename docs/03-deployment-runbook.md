@@ -43,6 +43,27 @@ ss -ltnp | grep -E ':(80|8080|5432|6379|9200|1514|30080)\b' || true   # look for
 free -h                                                             # 4 GB free for the stack
 ```
 
+### Working from Windows
+
+The application itself is cross-platform (Python + FastAPI, SQLite fallback), and Docker Desktop,
+minikube and VirtualBox all run on Windows. The **tooling in this repository is Linux/bash**:
+the `Makefile`, every `scripts/*.sh` and the installers use bash syntax, `openssl` and `curl`.
+
+| Piece | On Windows |
+|---|---|
+| `dashboard/` + tests | Native: `py -3.12 -m venv .venv`, then `pytest` |
+| Compose / Kubernetes stages | Docker Desktop (WSL2 backend) + minikube; run the scripts inside WSL2 |
+| `Makefile` and scripts | Use **WSL2** (Ubuntu) or Git Bash, not `cmd.exe`/PowerShell |
+| Vagrant VMs | Works natively; the guests are Ubuntu, so provisioning is unchanged |
+| Stage 1 native install | Linux only (systemd + Nginx). Use the server VM. |
+| Wazuh agent | Wazuh ships a Windows MSI; the apt-based `install-agent.sh` is for the Ubuntu client VM |
+
+From WSL2, keep the repository on the Linux filesystem (`~/kestrel-soc`, not `/mnt/c/...`) so file
+permissions, `.env` mode 600 and Docker bind mounts behave correctly. Windows paths are still fine
+for a native Python-only run of the dashboard.
+
+Port check on Windows (PowerShell): `netstat -ano | findstr :8080`.
+
 ---
 
 ## 1. Stage 2 — Containers with Compose (recommended first)
