@@ -79,8 +79,14 @@ certs: ## Generate Wazuh TLS certificates if missing
 	  echo "Generating Wazuh certificates..."; \
 	  $(COMPOSE) -f deploy/wazuh/generate-certs.yml run --rm generator; \
 	  chmod 600 deploy/wazuh/config/certs/*-key.pem 2>/dev/null || true; \
+	  chmod 644 deploy/wazuh/config/certs/.gitkeep 2>/dev/null || true; \
 	else \
 	  echo "Wazuh certificates already present."; \
+	fi
+	@if [[ ! -f deploy/wazuh/config/wazuh_cluster/authd.pass ]]; then \
+	  echo "Generating the authd enrollment secret..."; \
+	  openssl rand -base64 24 | tr -d '\n' > deploy/wazuh/config/wazuh_cluster/authd.pass; \
+	  chmod 600 deploy/wazuh/config/wazuh_cluster/authd.pass; \
 	fi
 
 demo: ## Run the synthetic producer for 60s

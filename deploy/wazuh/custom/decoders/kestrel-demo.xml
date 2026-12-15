@@ -7,12 +7,13 @@
         srcip=203.0.113.66 host=kestrel-client msg="SSH authentication failure"
 
   The agent forwards /var/log/kestrel/demo.log with log_format="syslog".
-  The first decoder anchors on the program name; the child extracts the
-  key=value fields into data.* so both the Wazuh rules and the dashboard
-  tenant router can use them.
+  The first decoder anchors on the line prefix; the child extracts the
+  key=value fields so both the Wazuh rules and the dashboard tenant router can
+  use them. Wazuh maps the reserved `user` capture to `data.dstuser`; the
+  dashboard already reads that field for the username.
 -->
 <decoder name="kestrel-demo">
-  <program_name>kestrel-demo</program_name>
+  <prematch>^kestrel-demo </prematch>
 </decoder>
 
 <decoder name="kestrel-demo-fields">

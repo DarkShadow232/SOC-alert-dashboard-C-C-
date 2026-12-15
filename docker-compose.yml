@@ -180,18 +180,25 @@ services:
       SSL_KEY: /etc/ssl/filebeat.key
       API_USERNAME: wazuh-wui
       API_PASSWORD: ${WAZUH_API_PASSWORD:?WAZUH_API_PASSWORD is required}
+    # The official image edits /etc/filebeat/filebeat.yml in place at start-up,
+    # so mount a read-only template and copy it into the writable volume first.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        cp /kestrel/filebeat.yml /etc/filebeat/filebeat.yml
+        chown root:root /etc/filebeat/filebeat.yml
+        exec /init
     volumes:
       - kestrel-manager-api:/var/ossec/api/configuration
       - kestrel-manager-logs:/var/ossec/logs
       - kestrel-manager-queue:/var/ossec/queue
-      - kestrel-manager-multigroups:/var/ossec/var/multigroups
       - kestrel-manager-integrations:/var/ossec/integrations
       - kestrel-manager-active-response:/var/ossec/active-response/bin
       - kestrel-manager-agentless:/var/ossec/agentless
       - kestrel-manager-wodles:/var/ossec/wodles
       - filebeat-etc:/etc/filebeat
       - filebeat-var:/var/lib/filebeat
-      - ./deploy/wazuh/config/filebeat/filebeat.yml:/etc/filebeat/filebeat.yml:ro
+      - ./deploy/wazuh/config/filebeat/filebeat.yml:/kestrel/filebeat.yml:ro
       - ./deploy/wazuh/config/certs/root-ca-manager.pem:/etc/ssl/root-ca.pem:ro
       - ./deploy/wazuh/config/certs/wazuh.manager.pem:/etc/ssl/filebeat.pem:ro
       - ./deploy/wazuh/config/certs/wazuh.manager-key.pem:/etc/ssl/filebeat.key:ro
@@ -264,7 +271,6 @@ volumes:
   kestrel-manager-api:
   kestrel-manager-logs:
   kestrel-manager-queue:
-  kestrel-manager-multigroups:
   kestrel-manager-integrations:
   kestrel-manager-active-response:
   kestrel-manager-agentless:

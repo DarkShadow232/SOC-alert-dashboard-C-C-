@@ -37,7 +37,8 @@ API_KEY="$(rand_key)"
 # Wazuh's demo internal_users.yml ships a bcrypt hash for "SecretPassword".
 # Keep the lab value in sync; `deploy/wazuh/README.md` explains rotation.
 WAZUH_INDEXER_PASSWORD="SecretPassword"
-WAZUH_API_PASSWORD="$(rand_alnum 24)"
+# Wazuh rejects API passwords without mixed case, a digit and a symbol.
+WAZUH_API_PASSWORD="Wazuh!$(rand_alnum 20)"
 
 cp "$TEMPLATE" "$ENV_FILE"
 

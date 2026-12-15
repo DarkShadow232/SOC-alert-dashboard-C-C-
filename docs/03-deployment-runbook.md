@@ -142,7 +142,8 @@ docker compose exec wazuh.manager /var/ossec/bin/agent_control -l
 docker compose exec wazuh.manager tail -n 20 /var/ossec/logs/alerts/alerts.json | jq -c '{rule:.rule.description, data:.data}'
 ```
 
-You should see `kestrel-demo` events with `data.tenant`, `data.event`, `data.srcip` and rules
+You should see `kestrel-demo` events with `data.tenant`, `data.event`, `data.srcip`,
+`data.dstuser` and rules
 `100110`, `100120`, `100111`, `100121`, `100125`. Click **Settings → Sync** in the dashboard (admin)
 or wait for the 45-second poll; imported alerts appear in the same queue with the **Wazuh** source
 badge.
@@ -394,6 +395,8 @@ sudo /var/ossec/bin/agent_control -l        # on the server
 | Ingress 404 | ingress addon not enabled or hosts file missing | `minikube addons enable ingress`; add `kestrel.local` |
 | `/metrics` 403 through Nginx | ACL only allows private ranges | scrape from the VM or add the scraper CIDR |
 | Wazuh agent not enrolled | 1514/1515 blocked or wrong manager IP | `nc -vz 192.168.56.20 1514`; check `ossec.log` |
+| `wazuh-apid ... Insecure user password` | API password lacks upper/lower/digit/symbol | use a compliant `WAZUH_API_PASSWORD` (e.g. `Wazuh!` + random) and recreate the manager |
+| `wazuh-apid` killed after `docker compose restart` | rapid restart races the s6 supervisor | `docker compose --profile wazuh up -d --force-recreate wazuh.manager` |
 | No Wazuh alerts in Kestrel | poll interval or tenant field | press **Settings → Sync**; check `data.tenant` in a raw document |
 | Demo shows duplicate alerts | database seeded twice before the advisory lock | `docker compose down -v` and start once |
 

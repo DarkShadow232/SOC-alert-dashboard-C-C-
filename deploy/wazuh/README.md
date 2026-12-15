@@ -79,6 +79,10 @@ curl -sk -u "admin:${WAZUH_INDEXER_PASSWORD}" https://localhost:9200/_cluster/he
 change the value in `.env`, update `internal_users.yml` and re-run the indexer security admin (see
 the script output) — the password in `.env` and the hash in the YAML must match.
 
+The manager API password (`WAZUH_API_PASSWORD`) must contain upper and lower case, a digit and a
+symbol, or Wazuh's `create_user.py` rejects it with `Insecure user password provided` and `wazuh-apid`
+fails to start. `bootstrap.sh` generates a compliant value (`Wazuh!` + random alphanumerics).
+
 ## Custom content
 
 The client VM writes lines in this shape:
@@ -87,18 +91,20 @@ The client VM writes lines in this shape:
 kestrel-demo tenant=northwind-demo event=login_failed user=maya srcip=203.0.113.66 host=kestrel-client
 ```
 
-`custom/decoders/kestrel-demo.xml` extracts `data.tenant`, `data.event`, `data.user`,
-`data.srcip`, `data.host`, and the rules raise:
+`custom/decoders/kestrel-demo.xml` extracts `data.tenant`, `data.event`, `data.dstuser`,
+`data.srcip` and `data.host` (Wazuh maps the `user` capture to `dstuser`), and the rules raise:
 
 | Rule | Behaviour |
 |---|---|
-| 100100–100109 | base matches per event type |
-| 100110 | brute force: 5 failures from one source in 60 s |
-| 100111 | quiet-hours successful login |
-| 100120 | request spike: 40 requests from one source in 60 s |
-| 100121 | new source / privileged login variants |
-| 100125 | privileged account login |
-| 100130–100140 | auxiliary severity mapping and demo helpers |
+| 100100 | base match for every decoded `kestrel-demo` line |
+| 100110 | failed login (level 5) |
+| 100111 | brute force: 5 failures from one source in 60 s (level 10) |
+| 100120 | successful login baseline (level 3) |
+| 100121 | quiet-hours successful login (level 7) |
+| 100125 | privileged account login (level 10) |
+| 100130 | HTTP request baseline (level 0) |
+| 100131 | request spike: 40 requests from one source in 60 s (level 7) |
+| 100140 | sudo activity (level 8) |
 
 Kestrel reads the tenant from `data.tenant` (falling back to `data.kestrel.tenant` and `tenant`) and
 polls `wazuh-alerts-*` read-only. Imported documents are deduplicated by `_id`.

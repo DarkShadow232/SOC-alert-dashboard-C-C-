@@ -10,6 +10,9 @@ data/
 bootstrap-api-key.txt
 secrets.env
 deploy/kubernetes/**/secrets.env
+deploy/wazuh/config/wazuh_cluster/authd.pass
+deploy/wazuh/config/certs/*
+!deploy/wazuh/config/certs/.gitkeep
 wazuh-indexer-data/
 postgres-data/
 redis-data/
