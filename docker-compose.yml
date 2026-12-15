@@ -228,6 +228,15 @@ services:
       DASHBOARD_PASSWORD: ${WAZUH_DASHBOARD_PASSWORD:-kibanaserver}
       API_USERNAME: wazuh-wui
       API_PASSWORD: ${WAZUH_API_PASSWORD}
+    # The image appends the manager API entry to wazuh.yml at start-up, so the
+    # template has to be copied into the writable config volume first. A
+    # read-only bind mount at the final path makes the entrypoint fail with
+    # "Read-only file system" and the UI starts without an API host.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        cp /kestrel/wazuh.yml /usr/share/wazuh-dashboard/data/wazuh/config/wazuh.yml
+        exec /entrypoint.sh
     volumes:
       - kestrel-wazuh-ui-config:/usr/share/wazuh-dashboard/data/wazuh/config
       - kestrel-wazuh-ui-custom:/usr/share/wazuh-dashboard/plugins/wazuh/public/assets/custom
@@ -235,7 +244,7 @@ services:
       - ./deploy/wazuh/config/certs/wazuh.dashboard-key.pem:/usr/share/wazuh-dashboard/certs/wazuh-dashboard-key.pem:ro
       - ./deploy/wazuh/config/certs/root-ca.pem:/usr/share/wazuh-dashboard/certs/root-ca.pem:ro
       - ./deploy/wazuh/config/wazuh_dashboard/opensearch_dashboards.yml:/usr/share/wazuh-dashboard/config/opensearch_dashboards.yml:ro
-      - ./deploy/wazuh/config/wazuh_dashboard/wazuh.yml:/usr/share/wazuh-dashboard/data/wazuh/config/wazuh.yml:ro
+      - ./deploy/wazuh/config/wazuh_dashboard/wazuh.yml:/kestrel/wazuh.yml:ro
     depends_on:
       wazuh.indexer:
         condition: service_healthy

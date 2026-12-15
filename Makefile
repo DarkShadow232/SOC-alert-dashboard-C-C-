@@ -70,9 +70,12 @@ up-wazuh: certs ## Start core + Wazuh indexer/manager (Stage 2 full)
 down-wazuh: ## Stop Wazuh tier as well
 	$(COMPOSE) --profile wazuh --profile wazuh-ui --profile demo down --remove-orphans
 
-up-wazuh-ui: certs ## Core + Wazuh tier + native Wazuh dashboard on :5601
+up-wazuh-ui: certs ## Core + Wazuh tier + native Wazuh dashboard on https://localhost:5601
 	@test -f .env || { echo "No .env. Run: make bootstrap"; exit 1; }
 	$(COMPOSE) --profile wazuh --profile wazuh-ui up -d --build
+	@echo
+	@echo "Native Wazuh UI  https://localhost:5601  (admin / SecretPassword)"
+	@echo "Kestrel UI       http://localhost:8080"
 
 certs: ## Generate Wazuh TLS certificates if missing
 	@if [[ ! -f deploy/wazuh/config/certs/root-ca.pem ]]; then \

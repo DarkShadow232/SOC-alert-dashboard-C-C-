@@ -13,7 +13,7 @@ deploy/wazuh/
 │   ├── filebeat/filebeat.yml  manager -> indexer shipping (TLS)
 │   ├── wazuh_indexer/         indexer config + demo internal users
 │   ├── wazuh_cluster/         manager policy (custom rules, vuln feeds off)
-│   └── wazuh_dashboard/       optional native Wazuh UI on :5601
+│   └── wazuh_dashboard/       optional native Wazuh UI on https://<host>:5601
 └── custom/
     ├── decoders/kestrel-demo.xml   parses the synthetic demo line
     └── rules/kestrel-demo.xml      local rules 100100–100140
@@ -27,7 +27,7 @@ The Wazuh containers are behind Compose profiles so the core stack stays small:
 |---|---|
 | `make up` | nginx, dashboard, PostgreSQL, Redis |
 | `make up-wazuh` | + `wazuh.indexer`, `wazuh.manager` |
-| `make up-wazuh-ui` | + native Wazuh dashboard on <http://localhost:5601> |
+| `make up-wazuh-ui` | + native Wazuh dashboard on <https://localhost:5601> |
 | `make down-wazuh` | stops every profile |
 
 ## Certificates
@@ -79,6 +79,11 @@ curl -sk -u "admin:${WAZUH_INDEXER_PASSWORD}" https://localhost:9200/_cluster/he
 change the value in `.env`, update `internal_users.yml` and re-run the indexer security admin (see
 the script output) — the password in `.env` and the hash in the YAML must match.
 
+The optional native Wazuh UI (`make up-wazuh-ui`) is served over HTTPS on port 5601 with the same
+self-signed certificate: browse to <https://localhost:5601> and log in as `admin` /
+`SecretPassword`. The UI entrypoint writes the manager API URL and password from the container
+environment into `wazuh.yml`, so it always matches the generated `WAZUH_API_PASSWORD`.
+
 The manager API password (`WAZUH_API_PASSWORD`) must contain upper and lower case, a digit and a
 symbol, or Wazuh's `create_user.py` rejects it with `Insecure user password provided` and `wazuh-apid`
 fails to start. `bootstrap.sh` generates a compliant value (`Wazuh!` + random alphanumerics).
@@ -127,8 +132,8 @@ background task polls every `KESTREL_INDEXER_POLL_SECONDS` (45 s by default).
 
 ## Resource notes
 
-- The indexer JVM is capped at 512 MB (`INDEXER_JAVA_OPTS`), which is enough for a demo but needs
-  1–1.5 GB RSS in practice.
+- The indexer JVM is capped at 512 MB (`INDEXER_JAVA_OPTS`), which is enough for a demo but takes
+  ~1.0 GiB RSS in practice; the manager takes ~0.4–0.5 GiB and the optional native UI ~180 MiB.
 - Vulnerability feeds are disabled in `config/wazuh_cluster/wazuh_manager.conf` to save ~1 GB.
 - The manager runs single-node with the cluster disabled; this is a lab, not HA.
 - First indexer boot takes 60–120 s. `docker compose ps` will show `starting` until then.
@@ -143,3 +148,4 @@ background task polls every `KESTREL_INDEXER_POLL_SECONDS` (45 s by default).
 | `certificate verify failed` in Kestrel logs | lab self-signed cert: set `KESTREL_INDEXER_VERIFY_TLS=false` |
 | Agent never enrolls | check 1514/1515 reachability and the manager address in `ossec.conf` |
 | Alerts not imported | wait for the poll, or press **Sync**; check `data.tenant` in a raw document |
+| Native UI loads but shows no manager API | check `docker logs kestrel-wazuh-ui`; the template is copied into the config volume at start-up, so recreate the container after editing `wazuh.yml` |

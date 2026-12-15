@@ -100,8 +100,12 @@ KESTREL_HTTP_PORT=8090 docker compose up -d
 ```bash
 make certs          # generates TLS material under deploy/wazuh/config/certs (git-ignored)
 make up-wazuh      # core + indexer + manager
+make up-wazuh-ui   # same, plus the optional native Wazuh UI on https://localhost:5601
 docker compose --profile wazuh ps
 ```
+
+The native Wazuh UI is optional; Kestrel is the primary dashboard. If you start it, log in as
+`admin` / `SecretPassword` and expect a self-signed certificate warning.
 
 First boot takes 60–120 seconds (indexer initialisation). Verify:
 
@@ -121,6 +125,7 @@ Ports:
 | 9200 | Wazuh indexer (TLS) | host |
 | 1514/1515 | Agent data / enrollment | host |
 | 55000 | Wazuh manager API | host |
+| 5601 | Optional native Wazuh UI (HTTPS) | host |
 | 514/udp | Syslog | host |
 
 ### 1.3 Enroll the client VM
@@ -398,6 +403,7 @@ sudo /var/ossec/bin/agent_control -l        # on the server
 | `wazuh-apid ... Insecure user password` | API password lacks upper/lower/digit/symbol | use a compliant `WAZUH_API_PASSWORD` (e.g. `Wazuh!` + random) and recreate the manager |
 | `wazuh-apid` killed after `docker compose restart` | rapid restart races the s6 supervisor | `docker compose --profile wazuh up -d --force-recreate wazuh.manager` |
 | No Wazuh alerts in Kestrel | poll interval or tenant field | press **Settings → Sync**; check `data.tenant` in a raw document |
+| Native Wazuh UI has no API connection | stale or read-only `wazuh.yml` | recreate with `make up-wazuh-ui`; the entrypoint writes the API entry into the writable volume |
 | Demo shows duplicate alerts | database seeded twice before the advisory lock | `docker compose down -v` and start once |
 
 ## 7. Cleanup

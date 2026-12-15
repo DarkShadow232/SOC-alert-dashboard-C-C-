@@ -91,7 +91,7 @@ five detection rules on first start.
 ```bash
 make certs            # one-shot official certificate generator -> deploy/wazuh/config/certs
 make up-wazuh         # adds wazuh.indexer (9200) + wazuh.manager (1514/1515/55000)
-make up-wazuh-ui      # optional native Wazuh dashboard on :5601
+make up-wazuh-ui      # optional native Wazuh dashboard on https://localhost:5601
 ```
 
 Generate synthetic activity against the ingestion API:

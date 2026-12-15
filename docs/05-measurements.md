@@ -73,8 +73,9 @@ control.
 Image: `kestrel/soc-dashboard:1.0.0`, **213 MB** (Python 3.12-slim + pinned wheels).
 
 The optional Wazuh tier dominates the resource budget: the indexer is configured with a 512 MB heap
-and measured **~960 MiB RSS**; the manager measured **~417 MiB**. Together they need ~1.4 GB, which
-is why the VM is sized at 6 GB and why the dashboard requests are modest.
+and measured **~1.0 GiB RSS**; the manager measured **~0.4–0.5 GiB** and the optional native Wazuh
+UI **~180 MiB**. Together they need ~1.6 GB, which is why the VM is sized at 6 GB and why the
+dashboard requests are modest.
 
 ## 5. Kubernetes observations
 
