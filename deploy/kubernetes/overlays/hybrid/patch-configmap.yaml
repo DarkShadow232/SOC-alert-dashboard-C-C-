@@ -7,4 +7,4 @@ data:
   # The dashboard pod reaches services published by Compose on the VM.
   KESTREL_INDEXER_URL: https://host.minikube.internal:9200
   KESTREL_WAZUH_API_URL: https://host.minikube.internal:55000
-  KESTREL_PUBLIC_ORIGIN: http://192.168.56.20:30080
+  KESTREL_PUBLIC_ORIGIN: http://10.10.30.20:30080

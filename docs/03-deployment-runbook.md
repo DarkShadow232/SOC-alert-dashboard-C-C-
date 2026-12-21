@@ -7,11 +7,11 @@ The reference lab:
 
 | Host | Address | Size | Role |
 |---|---|---|---|
-| `kestrel-server` | `192.168.56.20` | 2 vCPU / 6 GB | Nginx, dashboard, PostgreSQL, Redis, Wazuh, minikube |
-| `kestrel-client` | `192.168.56.10` | 1 vCPU / 2 GB | Wazuh agent + synthetic workload |
+| `kestrel-server` | `10.10.30.20` | 2 vCPU / 6 GB | Nginx, dashboard, PostgreSQL, Redis, Wazuh, minikube |
+| `kestrel-client` | `10.10.30.30` | 1 vCPU / 2 GB | Wazuh agent + synthetic workload |
 
 Bring the VMs up with `infra/vagrant/Vagrantfile` (`vagrant up`) or create them manually in
-VirtualBox (Ubuntu Server 22.04, host-only adapter on `192.168.56.0/24`). The repository is synced
+VirtualBox (Ubuntu Server 22.04, host-only adapter on `10.10.30.0/24`). The repository is synced
 to `/vagrant` by Vagrant, so every script below runs unchanged.
 
 ---
@@ -134,7 +134,7 @@ On `kestrel-client`:
 
 ```bash
 cd /vagrant
-sudo ./deploy/client/install-agent.sh 192.168.56.20 kestrel-client
+sudo ./deploy/client/install-agent.sh 10.10.30.20 kestrel-client
 ```
 
 The installer adds the official Wazuh apt repository, installs `wazuh-agent`, installs the hardened
@@ -190,7 +190,7 @@ make up-wazuh      # if the Wazuh path is part of the demo
 The Compose file publishes 5432, 6379, 9200, 55000 and 1514/1515. Confirm from the host:
 
 ```bash
-nc -z 192.168.56.20 5432 && nc -z 192.168.56.20 6379 && nc -z 192.168.56.20 9200
+nc -z 10.10.30.20 5432 && nc -z 10.10.30.20 6379 && nc -z 10.10.30.20 9200
 ```
 
 ### 2.2 Start minikube
@@ -326,7 +326,7 @@ Verify:
 systemctl status kestrel-dashboard --no-pager
 journalctl -u kestrel-dashboard -n 50 --no-pager
 curl -fsS http://127.0.0.1/healthz
-curl -fsS -o /dev/null -w '%{http_code}\n' http://192.168.56.20/login
+curl -fsS -o /dev/null -w '%{http_code}\n' http://10.10.30.20/login
 sudo -u postgres psql -d kestrel -c 'select count(*) from alerts;'
 ```
 
@@ -362,7 +362,7 @@ The native path uses more memory than Compose; 6 GB is the practical minimum wit
 
 ```bash
 cd /vagrant
-sudo ./deploy/client/install-agent.sh 192.168.56.20 kestrel-client
+sudo ./deploy/client/install-agent.sh 10.10.30.20 kestrel-client
 sudo /var/ossec/bin/agent_control -l        # on the server
 ```
 
@@ -399,7 +399,7 @@ sudo /var/ossec/bin/agent_control -l        # on the server
 | Pods `ImagePullBackOff` | image built in the host daemon, not minikube | `make k8s-build`, keep `imagePullPolicy: IfNotPresent` |
 | Ingress 404 | ingress addon not enabled or hosts file missing | `minikube addons enable ingress`; add `kestrel.local` |
 | `/metrics` 403 through Nginx | ACL only allows private ranges | scrape from the VM or add the scraper CIDR |
-| Wazuh agent not enrolled | 1514/1515 blocked or wrong manager IP | `nc -vz 192.168.56.20 1514`; check `ossec.log` |
+| Wazuh agent not enrolled | 1514/1515 blocked or wrong manager IP | `nc -vz 10.10.30.20 1514`; check `ossec.log` |
 | `wazuh-apid ... Insecure user password` | API password lacks upper/lower/digit/symbol | use a compliant `WAZUH_API_PASSWORD` (e.g. `Wazuh!` + random) and recreate the manager |
 | `wazuh-apid` killed after `docker compose restart` | rapid restart races the s6 supervisor | `docker compose --profile wazuh up -d --force-recreate wazuh.manager` |
 | No Wazuh alerts in Kestrel | poll interval or tenant field | press **Settings → Sync**; check `data.tenant` in a raw document |

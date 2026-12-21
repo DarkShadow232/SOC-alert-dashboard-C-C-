@@ -15,7 +15,7 @@ data:
   KESTREL_SESSION_TTL_MINUTES: "480"
   # Read-only Wazuh integration. The indexer runs on the server VM in the
   # hybrid stage; patch this in overlays/hybrid when the address differs.
-  KESTREL_INDEXER_URL: https://192.168.56.20:9200
+  KESTREL_INDEXER_URL: https://10.10.30.20:9200
   KESTREL_INDEXER_USERNAME: admin
   KESTREL_INDEXER_VERIFY_TLS: "false"
   KESTREL_INDEXER_ALERTS_INDEX: wazuh-alerts-*

@@ -49,7 +49,7 @@ chmod 600 deploy/wazuh/config/certs/*-key.pem
 ```
 
 The indexer certificate SANs are defined in `certs.yml` (`wazuh.indexer`, `localhost`,
-`127.0.0.1`, `192.168.56.20`). Change `KESTREL_INDEXER_URL` and the SAN list together if you use a
+`127.0.0.1`, `10.10.30.20`). Change `KESTREL_INDEXER_URL` and the SAN list together if you use a
 different address.
 
 ## Ports

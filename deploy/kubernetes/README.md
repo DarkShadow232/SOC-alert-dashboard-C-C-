@@ -135,7 +135,7 @@ CI renders both overlays and validates the Compose file on every push.
 | `ImagePullBackOff` / `ErrImageNeverPull` | image only in the host daemon | `make k8s-build` (`minikube image load`) |
 | Pod stuck `ContainerCreating`, PVC pending | storage provisioner not ready | `kubectl -n kestrel get pvc`; wait or `minikube addons enable storage-provisioner` |
 | `failed to resolve host 'kestrel-postgres'` | DB Service not ready at startup | fixed by the 60 s connection retry; check the postgres pod |
-| `host.minikube.internal` refused | VM service not published or firewall | `nc -z 192.168.56.20 5432`; check Compose port mapping |
+| `host.minikube.internal` refused | VM service not published or firewall | `nc -z 10.10.30.20 5432`; check Compose port mapping |
 | HPA `cpu: <unknown>` | metrics-server warm-up | wait 60–90 s; `kubectl top pods` |
 | Ingress 404 | addon or `/etc/hosts` missing | `minikube addons enable ingress`; add `kestrel.local` |
 | PSA `runAsNonRoot` violation | third-party image runs as root | add a `securityContext` or relax the namespace label for that workload only |

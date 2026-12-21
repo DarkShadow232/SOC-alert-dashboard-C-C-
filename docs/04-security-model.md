@@ -50,7 +50,7 @@ flowchart TB
 Trust assumptions:
 
 - The host and Docker daemon are trusted (root on the VM is game over).
-- The host-only network `192.168.56.0/24` is lab-internal, not internet-exposed.
+- The host-only network `10.10.30.0/24` is lab-internal, not internet-exposed.
 - Wazuh components are trusted infrastructure; Kestrel treats indexer content as untrusted data
   (it is rendered escaped).
 - The browser is not trusted to enforce authorisation; every request re-checks the role and tenant.

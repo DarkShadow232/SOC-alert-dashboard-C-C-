@@ -16,7 +16,7 @@ AGENT_NAME="${2:-$(hostname -s)}"
 
 if [[ -z "$MANAGER_IP" ]]; then
   echo "Usage: sudo $0 <manager-ip> [agent-name]" >&2
-  echo "Example: sudo $0 192.168.56.20 kestrel-client" >&2
+  echo "Example: sudo $0 10.10.30.20 kestrel-client" >&2
   exit 1
 fi
 [[ $EUID -eq 0 ]] || { echo "Run as root: sudo $0 $*"; exit 1; }

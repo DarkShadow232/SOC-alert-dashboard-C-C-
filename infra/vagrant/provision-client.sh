@@ -7,8 +7,8 @@ apt-get update
 apt-get install -y ca-certificates curl gnupg openssl jq tcpdump python3
 
 cat >/etc/profile.d/kestrel.sh <<'EOF'
-export KESTREL_SERVER_IP=192.168.56.20
+export KESTREL_SERVER_IP=10.10.30.20
 EOF
 
 echo "Client VM ready. Next:"
-echo "  cd /vagrant && sudo ./deploy/client/install-agent.sh 192.168.56.20 kestrel-client"
+echo "  cd /vagrant && sudo ./deploy/client/install-agent.sh 10.10.30.20 kestrel-client"

@@ -47,8 +47,8 @@ infrastructure changes.
 | 4 | **Hybrid** | 2 replicas in minikube | PostgreSQL, Redis, Wazuh indexer/manager on the VM | `make k8s-up` |
 
 ```
-                           ┌─────────────────────────── server VM 192.168.56.20 ───────────────────────────┐
- client VM 192.168.56.10   │                                                                             │
+                           ┌─────────────────────────── server VM 10.10.30.20 ───────────────────────────┐
+ client VM 10.10.30.30   │                                                                             │
 ┌───────────────────────┐  │  ┌───────────────┐    ┌────────────────┐    ┌──────────────────────────┐   │
 │ wazuh-agent           │──┼─▶│ wazuh.manager │───▶│ wazuh.indexer  │◀───│ Kestrel dashboard pods   │   │
 │ kestrel-demo-logger   │  │  │ 1514/1515     │    │ 9200 (TLS)     │    │ minikube · 2 replicas    │   │
@@ -122,7 +122,7 @@ Redis and disables Wazuh polling.
 ### Client VM (Wazuh agent)
 
 ```bash
-sudo ./deploy/client/install-agent.sh 192.168.56.20 kestrel-client
+sudo ./deploy/client/install-agent.sh 10.10.30.20 kestrel-client
 ```
 
 This installs the official Wazuh agent, a hardened `ossec.conf`, and

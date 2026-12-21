@@ -28,7 +28,7 @@ curl -fsSLo /usr/local/bin/minikube \
 chmod +x /usr/local/bin/minikube
 
 cat >/etc/profile.d/kestrel.sh <<'EOF'
-export KESTREL_SERVER_IP=192.168.56.20
+export KESTREL_SERVER_IP=10.10.30.20
 export PATH=$PATH:/usr/local/bin
 EOF
 

@@ -119,7 +119,7 @@ Say: “Tenant comes from the key, never from the payload. The key is stored onl
 
 ## 6. Wazuh path — 2 minutes (if enabled)
 
-1. **Agents** page: client VM, address `192.168.56.10`, active.
+1. **Agents** page: client VM, address `10.10.30.30`, active.
 2. Terminal: show the agent list and a Wazuh alert document:
 
 ```bash

@@ -36,13 +36,13 @@ minimum, and a footprint that fits a 6 GB server VM.
 
 ```mermaid
 flowchart LR
-  subgraph Client["Client VM 192.168.56.10"]
+  subgraph Client["Client VM 10.10.30.30"]
     A["wazuh-agent<br/>1514/tcp"]
     D["kestrel-demo-logger<br/>/var/log/kestrel/demo.log"]
     D --> A
   end
 
-  subgraph Server["Server VM 192.168.56.20"]
+  subgraph Server["Server VM 10.10.30.20"]
     M["wazuh.manager<br/>1514 / 1515 / 55000"]
     I["wazuh.indexer<br/>9200 TLS"]
     F["Filebeat"]

@@ -108,7 +108,7 @@
             <div class="signal-flow">
               <div class="flow-node">
                 <span class="fn-icon"><svg class="ic"><use href="#i-server"/></svg></span>
-                <div><small>Client VM · 192.168.56.10</small><strong>wazuh-agent + demo logger</strong></div>
+                <div><small>Client VM · 10.10.30.30</small><strong>wazuh-agent + demo logger</strong></div>
                 <span class="fn-tag">1514/tcp</span>
               </div>
               <div class="flow-link"><em>encrypted agent protocol</em></div>
@@ -485,7 +485,7 @@
             <!-- client VM -->
             <rect class="d-zone" x="0" y="0" width="248" height="236" rx="14"/>
             <text class="d-label" x="16" y="27">CLIENT VM</text>
-            <text class="d-sub" x="16" y="45">192.168.56.10 · Ubuntu 22.04</text>
+            <text class="d-sub" x="16" y="45">10.10.30.30 · Ubuntu 22.04</text>
             <rect class="d-box" x="14" y="62" width="220" height="62" rx="11"/>
             <text class="d-title-sm" x="28" y="86">kestrel-demo-logger</text>
             <text class="d-desc-sm" x="28" y="105">synthetic lines · /var/log/kestrel</text>
@@ -508,7 +508,7 @@
             <!-- server VM -->
             <rect class="d-zone" x="316" y="0" width="1108" height="508" rx="16"/>
             <text class="d-label" x="336" y="27">SERVER VM</text>
-            <text class="d-sub" x="336" y="45">192.168.56.20 · 6 GB · Nginx edge + stateless app + data tier</text>
+            <text class="d-sub" x="336" y="45">10.10.30.20 · 6 GB · Nginx edge + stateless app + data tier</text>
 
             <!-- Wazuh zone -->
             <rect class="d-zone-wazuh" x="338" y="64" width="702" height="216" rx="12"/>
@@ -689,7 +689,7 @@
       <template class="slide-notes">
         <p><strong>Wazuh path (≈2 min if enabled).</strong> Explain why two sources exist: Wazuh handles endpoint rules and indexing; the YAML engine keeps the service testable offline, lets any producer ingest, and supports deterministic replay.</p>
         <ul>
-          <li>Fleet page: client VM at 192.168.56.10 and server VM at 192.168.56.20 are active. A row becomes stale after 15 minutes without telemetry.</li>
+          <li>Fleet page: client VM at 10.10.30.30 and server VM at 10.10.30.20 are active. A row becomes stale after 15 minutes without telemetry.</li>
           <li>Terminal checks: <code class="inline">docker compose exec wazuh.manager /var/ossec/bin/agent_control -l</code>, then tail <code class="inline">alerts.json</code> for rule description, level and data fields; show the custom decoder/rules files.</li>
           <li>In Settings → Sync, trigger the manual poll and point at the new Wazuh badge in the queue.</li>
           <li><strong>Dedupe:</strong> <code class="inline">pg_try_advisory_lock</code> lets one replica poll; <code class="inline">wazuh_doc_id</code> is unique, so retries are idempotent. “Wazuh owns detection at the endpoint and the index; Kestrel owns the analyst workflow. The boundary is read-only.”</li>
@@ -917,14 +917,14 @@
               <li><svg class="ic"><use href="#i-check"/></svg><span><strong>Ubuntu Server 22.04</strong>, 6 GB server VM; the systemd unit runs as unprivileged <code class="inline">kestrel</code> behind Nginx on :80.</span></li>
               <li><svg class="ic"><use href="#i-check"/></svg><span>Native <strong>PostgreSQL 16</strong> plus Wazuh packages on the same host; secrets live in <code class="inline">/etc/kestrel/kestrel.env</code> (0640).</span></li>
               <li><svg class="ic"><use href="#i-check"/></svg><span>Scale vertically with uvicorn workers; <code class="inline">systemctl restart</code> brings brief downtime — no rolling update.</span></li>
-              <li><svg class="ic"><use href="#i-check"/></svg><span>The client VM agent forwards to <code class="inline">192.168.56.20:1514</code>; the synthetic demo logger writes a line every few seconds.</span></li>
+              <li><svg class="ic"><use href="#i-check"/></svg><span>The client VM agent forwards to <code class="inline">10.10.30.20:1514</code>; the synthetic demo logger writes a line every few seconds.</span></li>
             </ul>
             <div class="stage-tradeoff"><svg class="ic"><use href="#i-alert"/></svg><span><b>Trade-off</b> — one host, one failure domain. Scaling the web tier is vertical, and a restart is a brief outage.</span></div>
             <div class="terminal">
               <div class="term-head"><span>server-vm · root</span><span class="term-dots"><i></i><i></i><i></i></span></div>
 <pre><span class="p">$</span> sudo ./deploy/vm/install.sh
-<span class="p">$</span> sudo ./deploy/client/install-agent.sh 192.168.56.20 kestrel-client
-<span class="p">$</span> make smoke BASE=http://192.168.56.20</pre>
+<span class="p">$</span> sudo ./deploy/client/install-agent.sh 10.10.30.20 kestrel-client
+<span class="p">$</span> make smoke BASE=http://10.10.30.20</pre>
             </div>
             <div class="stage-foot"><span><b>~2 min</b> installer (warm)</span><span>Best for <span class="dotsep">·</span> single-box demo</span></div>
           </article>

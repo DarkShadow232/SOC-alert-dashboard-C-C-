@@ -355,8 +355,8 @@ def seed_all(db: Session) -> None:
             settings.bootstrap_analyst_password,
         )
         _ensure_bootstrap_key(db, tenant)
-        _ensure_agent(db, tenant, "kestrel-client", "192.168.56.10", "Ubuntu 22.04 LTS")
-        _ensure_agent(db, tenant, "kestrel-server", "192.168.56.20", "Ubuntu 22.04 LTS")
+        _ensure_agent(db, tenant, "kestrel-client", "10.10.30.30", "Ubuntu 22.04 LTS")
+        _ensure_agent(db, tenant, "kestrel-server", "10.10.30.20", "Ubuntu 22.04 LTS")
 
         if settings.demo_mode and settings.seed_demo_tenants:
             _ensure_tenant(db, "northwind-demo", "Northwind Demo (isolated tenant)")
