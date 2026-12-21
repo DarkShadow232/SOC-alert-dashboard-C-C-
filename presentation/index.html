@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Kestrel SOC — One service, four ways. CET322 Cloud Computing project presentation.">
+<title>Kestrel SOC — One service. Four ways.</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/deck.css">
+</head>
+<body>
+
+<!-- icon sprite -->
+<svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden">
+  <defs>
+    <linearGradient id="kg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5EEAD4"/><stop offset=".55" stop-color="#2FD6BD"/><stop offset="1" stop-color="#0E7490"/>
+    </linearGradient>
+    <linearGradient id="kw" x1="14" y1="14" x2="50" y2="52" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#071018"/><stop offset="1" stop-color="#0B1B23"/>
+    </linearGradient>
+  </defs>
+  <symbol id="i-logo" viewBox="0 0 64 64">
+    <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#kw)" stroke="#1E3A44" stroke-width="1"/>
+    <path d="M18 14 18 50 25 50 25 36.5 28.6 32.4 41 50 49.5 50 33.8 27.8 48.4 14 40 14 25 29.4 25 14Z" fill="url(#kg)"/>
+    <path d="M25 29.4 40 14 48.4 14 33.8 27.8Z" fill="#A7F3E4" opacity=".75"/>
+    <circle cx="50" cy="14" r="3" fill="#F3B45F"/>
+  </symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 7.8 7.5 9.5 4.4-1.7 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h4M11 16.5h4"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l2.5-7 5 14L17 12h4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+  <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10M18 9c0 5-9 3-12 7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5M12 17.4v.2"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 2.7-5 6-5s6 2 6 5"/><path d="M16 5.5a3 3 0 0 1 0 5.5M17 15c2.3.4 4 1.9 4 4.5"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8l9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8L3 5Z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5c2-1 5-1 8 0v15c-3-1-6-1-8 0V5ZM20 5c-2-1-5-1-8 0v15c3-1 6-1 8 0V5Z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7M3 20h18"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 12 8-12 8V4Z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3V6Z"/></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M12 12H6v4M12 12h6v4"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="m12 12 7-7"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6V3Z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-quote" viewBox="0 0 24 24"><path d="M9.5 6C6 7.4 4 10.2 4 14v4h6v-6H7.2c.2-1.8 1.3-3.2 3.3-4.1L9.5 6ZM19.5 6C16 7.4 14 10.2 14 14v4h6v-6h-2.8c.2-1.8 1.3-3.2 3.3-4.1L19.5 6Z"/></symbol>
+</svg>
+
+<div id="viewport">
+  <div id="stage" aria-live="polite">
+
+    <!-- chrome: top -->
+    <header class="chrome chrome-top">
+      <div class="chrome-brand">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-logo"/></svg>
+        <span class="brand-word">KESTREL</span>
+        <span class="brand-divider"></span>
+        <span class="brand-sub">SOC OPERATIONS</span>
+      </div>
+      <div class="chrome-actions">
+        <button class="chrome-btn" id="btn-notes" type="button" title="Toggle speaker notes"><span>Notes</span><kbd>S</kbd></button>
+        <button class="chrome-btn" id="btn-overview" type="button" title="Open slide overview"><span>Overview</span><kbd>O</kbd></button>
+        <button class="chrome-btn" id="btn-fullscreen" type="button" title="Toggle fullscreen"><span>Fullscreen</span><kbd>F</kbd></button>
+      </div>
+    </header>
+
+    <!-- ============================== SLIDE 1: COVER ============================== -->
+    <section class="slide slide-cover" data-section="Cover" data-title="Kestrel SOC — One service. Four ways." data-summary="Title, stack, and the four-model promise.">
+      <div class="slide-inner cover-grid">
+        <div class="cover-copy">
+          <div class="eyebrow reveal"><span class="num">CET322</span><span class="rule"></span><span class="label">Cloud Computing · Project presentation</span></div>
+          <h1 class="cover-title reveal" style="--d:.05s">One service.<br><span class="grad">Four ways.</span></h1>
+          <div class="cover-tag reveal" style="--d:.11s"><span class="pulse-dot"></span> Kestrel SOC <span class="dot-sep">·</span> Signal over noise</div>
+          <p class="cover-lede reveal" style="--d:.17s">A self-hosted, multi-tenant SOC alert dashboard that turns synthetic endpoint telemetry into accountable triage decisions — deployed as a native VM, in Compose, in Kubernetes, and as a hybrid split.</p>
+          <div class="cover-stack reveal" style="--d:.23s">
+            <span class="chip">FastAPI</span><span class="chip">PostgreSQL 16</span><span class="chip">Redis 7</span><span class="chip">Wazuh 4.14.4</span><span class="chip">Offline-first</span>
+          </div>
+          <div class="cover-foot reveal" style="--d:.29s">
+            <div><strong>2 VMs</strong><span>VirtualBox lab</span></div>
+            <div><strong>4 models</strong><span>Same image &amp; code</span></div>
+            <div><strong>5 + Wazuh rules</strong><span>One triage queue</span></div>
+          </div>
+        </div>
+
+        <div class="cover-visual reveal" style="--d:.14s">
+          <div class="orbit orbit-a"></div>
+          <div class="orbit orbit-b"></div>
+          <div class="signal-card">
+            <div class="signal-card-head"><span class="live-dot"></span> LIVE SIGNAL PATH <span class="mono-id">tenant: kestrel-labs</span></div>
+            <div class="signal-flow">
+              <div class="flow-node">
+                <span class="fn-icon"><svg class="ic"><use href="#i-server"/></svg></span>
+                <div><small>Client VM · 192.168.56.10</small><strong>wazuh-agent + demo logger</strong></div>
+                <span class="fn-tag">1514/tcp</span>
+              </div>
+              <div class="flow-link"><em>encrypted agent protocol</em></div>
+              <div class="flow-node">
+                <span class="fn-icon"><svg class="ic"><use href="#i-scan"/></svg></span>
+                <div><small>Server VM · Wazuh trust zone</small><strong>Wazuh manager</strong></div>
+                <span class="fn-tag">decoders · rules</span>
+              </div>
+              <div class="flow-link"><em>Filebeat · mutual TLS</em></div>
+              <div class="flow-node">
+                <span class="fn-icon"><svg class="ic"><use href="#i-database"/></svg></span>
+                <div><small>Wazuh trust zone</small><strong>Wazuh indexer</strong></div>
+                <span class="fn-tag">:9200 TLS</span>
+              </div>
+              <div class="flow-link"><em>read-only poll · every 45 s</em></div>
+              <div class="flow-node readonly">
+                <span class="fn-icon amber"><svg class="ic"><use href="#i-layers"/></svg></span>
+                <div><small>Kestrel application · 2 replicas</small><strong>Dashboard + triage workflow</strong></div>
+                <span class="fn-tag">read-only</span>
+              </div>
+              <div class="flow-link"><em>materialise · tenant-scoped</em></div>
+              <div class="flow-node">
+                <span class="fn-icon blue"><svg class="ic"><use href="#i-shield"/></svg></span>
+                <div><small>Triage store</small><strong>PostgreSQL 16</strong></div>
+                <span class="fn-tag">alerts · notes · audit</span>
+              </div>
+            </div>
+            <div class="signal-card-foot">
+              <span><svg class="ic"><use href="#i-shield"/></svg> Kestrel never writes to Wazuh</span>
+              <span class="ok">● fleet healthy</span>
+            </div>
+          </div>
+          <div class="float-chip fc-1"><svg class="ic"><use href="#i-activity"/></svg> 2.5 ms /healthz</div>
+          <div class="float-chip fc-2"><svg class="ic"><use href="#i-scale"/></svg> HPA 2 → 4</div>
+          <div class="float-chip fc-3"><svg class="ic"><use href="#i-lock"/></svg> 2 replicas · no sticky sessions</div>
+        </div>
+      </div>
+      <template class="slide-notes">
+        <p><strong>Hook (≈45 s).</strong> “A SOC doesn’t suffer from a lack of logs; it suffers from a lack of decisions.” Kestrel is a small, self-hosted, multi-tenant SOC service that turns endpoint telemetry into a triage queue.</p>
+        <p>The same artefact runs as a native VM service, in Docker Compose, in Kubernetes, and in a hybrid split. The tagline is <strong>Signal over noise</strong>.</p>
+        <ul>
+          <li>Point at the signal path: client VM agent → manager → indexer → dashboard pods → PostgreSQL. The dashboard polls the indexer <strong>read-only</strong> and owns only the triage state.</li>
+          <li>Stack: Python 3.12, FastAPI, Jinja2, SQLAlchemy 2, PostgreSQL 16, Redis 7, Nginx, optional Wazuh 4.14.4.</li>
+          <li>Everything is offline-first: no CDN, no external fonts, synthetic data only (RFC 5737 / RFC 3849).</li>
+        </ul>
+      </template>
+    </section>
+
+    <!-- ============================== SLIDE 2: PROBLEM ============================== -->
+    <section class="slide" data-section="The problem" data-title="Logs are plentiful. Decisions are not." data-summary="Why Kestrel exists: signal, triage and operational consistency.">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="eyebrow reveal"><span class="num">01</span><span class="rule"></span><span class="label">The problem</span></div>
+          <h2 class="slide-title reveal" style="--d:.05s">Logs are plentiful. <em>Decisions are not.</em></h2>
+        </div>
+
+        <div class="problem-grid">
+          <figure class="quote-card card reveal" style="--d:.1s">
+            <div class="quote-mark">“</div>
+            <blockquote>A SOC doesn’t suffer from a lack of logs. It suffers from a <span>lack of decisions.</span></blockquote>
+            <figcaption>Kestrel exists to shorten the distance between raw telemetry and an accountable analyst decision.</figcaption>
+            <div class="quote-wave" aria-hidden="true">
+              <svg viewBox="0 0 620 108" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="qw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fd6bd" stop-opacity=".28"/><stop offset="1" stop-color="#2fd6bd" stop-opacity="0"/></linearGradient>
+                </defs>
+                <path d="M0 28H620M0 56H620M0 84H620" stroke="#172238" stroke-width="1" stroke-dasharray="3 5"/>
+                <path d="M0 94H86L118 62L148 80L188 44L228 68L266 38L298 60L340 32L383 56L418 26L453 48L493 20L538 42L620 14V108H0Z" fill="url(#qw)"/>
+                <path d="M0 94H86L118 62L148 80L188 44L228 68L266 38L298 60L340 32L383 56L418 26L453 48L493 20L538 42L620 14" fill="none" stroke="#2fd6bd" stroke-width="2" stroke-linejoin="round"/>
+                <circle cx="620" cy="14" r="4" fill="#2fd6bd"/>
+              </svg>
+            </div>
+          </figure>
+
+          <div class="problem-list">
+            <article class="problem-item card reveal" style="--d:.16s">
+              <span class="pi-num">01</span>
+              <div>
+                <h3>Signal is fragmented</h3>
+                <p>Endpoint logs, authentication events and alerts live in separate tools with different schemas — and no shared triage state.</p>
+              </div>
+            </article>
+            <article class="problem-item card reveal" style="--d:.2s">
+              <span class="pi-num">02</span>
+              <div>
+                <h3>Triage is tribal knowledge</h3>
+                <p>Who acknowledged an alert, what they verified and why it was closed often lives in chat, not in an auditable timeline.</p>
+              </div>
+            </article>
+            <article class="problem-item card reveal" style="--d:.24s">
+              <span class="pi-num">03</span>
+              <div>
+                <h3>Operations shouldn’t need a rewrite</h3>
+                <p>Moving from a single VM to containers or Kubernetes should change infrastructure — not application code or the analyst workflow.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="pipeline-strip card reveal" style="--d:.3s">
+          <div class="ps-label">Kestrel’s<br>job</div>
+          <div class="ps-step"><b>01</b><div><strong>Ingest</strong><span>events + Wazuh alerts</span></div></div>
+          <span class="ps-arrow"><svg class="ic"><use href="#i-arrow-right"/></svg></span>
+          <div class="ps-step"><b>02</b><div><strong>Detect</strong><span>5 explainable YAML rules</span></div></div>
+          <span class="ps-arrow"><svg class="ic"><use href="#i-arrow-right"/></svg></span>
+          <div class="ps-step"><b>03</b><div><strong>Triage</strong><span>queue · owner · notes</span></div></div>
+          <span class="ps-arrow"><svg class="ic"><use href="#i-arrow-right"/></svg></span>
+          <div class="ps-step"><b>04</b><div><strong>Audit</strong><span>append-only accountability</span></div></div>
+        </div>
+      </div>
+      <template class="slide-notes">
+        <p><strong>Frame the problem (≈45 s).</strong> Analysts are accountable for a small number of decisions, not for reading every log line. Kestrel is built around that idea: ingest, detect, triage, audit — in one tenant-scoped service.</p>
+        <p>Three gaps motivate the design: fragmented signal, tribal triage knowledge, and deployment models that usually force a rewrite. Kestrel answers all three with one artifact.</p>
+      </template>
+    </section>
+
+    <!-- ============================== SLIDE 3: PRODUCT ============================== -->
+    <section class="slide" data-section="The product" data-title="One pane of glass for the analyst." data-summary="Overview dashboard, four capabilities, and the numbers behind the demo.">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="eyebrow reveal"><span class="num">02</span><span class="rule"></span><span class="label">The product</span></div>
+          <h2 class="slide-title reveal" style="--d:.05s">One pane of glass <em>for the analyst.</em></h2>
+          <p class="lede reveal" style="--d:.09s">Wazuh supplies endpoint signal. Kestrel turns it — and events from its own ingestion API — into a severity-ranked, tenant-isolated triage queue.</p>
+        </div>
+
+        <div class="product-grid">
+          <div class="product-left">
+            <div class="feature-grid">
+              <article class="feature-card card reveal" style="--d:.12s" data-num="01">
+                <span class="feature-icon"><svg class="ic"><use href="#i-database"/></svg></span>
+                <h3>Ingest</h3>
+                <p>Session cookies for humans, bearer tokens for scripts, and per-tenant <code class="inline">X-API-Key</code> credentials for producers.</p>
+              </article>
+              <article class="feature-card card reveal" style="--d:.16s" data-num="02">
+                <span class="feature-icon amber"><svg class="ic"><use href="#i-activity"/></svg></span>
+                <h3>Detect</h3>
+                <p>Five declarative YAML rules run on every accepted event. Wazuh rules land in the same queue with a source badge.</p>
+              </article>
+              <article class="feature-card card reveal" style="--d:.2s" data-num="03">
+                <span class="feature-icon blue"><svg class="ic"><use href="#i-filter"/></svg></span>
+                <h3>Triage</h3>
+                <p>Queue filters, severity chips, status, assignee, append-only notes and an investigation timeline on every alert.</p>
+              </article>
+              <article class="feature-card card reveal" style="--d:.24s" data-num="04">
+                <span class="feature-icon violet"><svg class="ic"><use href="#i-eye"/></svg></span>
+                <h3>Observe</h3>
+                <p>Live SSE queue updates, polling fallback, plus <code class="inline">/healthz</code>, <code class="inline">/readyz</code> and Prometheus <code class="inline">/metrics</code>.</p>
+              </article>
+            </div>
+            <div class="product-stats card reveal" style="--d:.28s">
+              <div><strong>5</strong><span>YAML detection rules</span></div>
+              <div><strong><em>2</em></strong><span>detection sources</span></div>
+              <div><strong>3</strong><span>viewer → analyst → admin</span></div>
+              <div><strong>424</strong><span>synthetic events seeded</span></div>
+            </div>
+          </div>
+
+          <div class="product-shot reveal" style="--d:.14s">
+            <div class="browser-frame">
+              <div class="browser-bar">
+                <span class="browser-dots"><i></i><i></i><i></i></span>
+                <span class="browser-url"><span class="lock">●</span> localhost:8080 — Security overview</span>
+              </div>
+              <div class="shot-clip">
+                <img class="zoomable" src="assets/screenshots/02-overview.png" alt="Kestrel SOC security overview with KPIs, alert activity, severity mix, latest alerts, top talkers and fleet" data-zoom-caption="Security overview — KPIs, alert activity, severity mix, top talkers, ATT&CK coverage and the signal path card are all computed server-side from tenant-scoped SQL.">
+              </div>
+            </div>
+            <div class="shot-caption"><span><b>Overview</b> — 24 h posture, severity mix, top talkers, fleet and signal path</span><span>click image to zoom</span></div>
+          </div>
+        </div>
+      </div>
+      <template class="slide-notes">
+        <p><strong>Product tour (≈1 min).</strong> Point at the four KPIs, the alert activity sparkline, the severity donut and “Top talkers”. Then point at the signal path card at the bottom right.</p>
+        <ul>
+          <li>The numbers are computed server-side from tenant-scoped SQL, not from a JavaScript array.</li>
+          <li>First boot seeds <strong>424 synthetic events</strong> and roughly 30–40 alerts across the five rules; the login page itself says “Every alert. One pane of glass.”</li>
+          <li>Offline-first: Jinja2 templates and vanilla JS, no CDN, no external fonts. Click the screenshot to zoom during Q&amp;A.</li>
+        </ul>
+      </template>
+    </section>
+
+    <!-- ============================== SLIDE 4: WORKFLOW ============================== -->
+    <section class="slide" data-section="Workflow" data-title="From alert to accountable decision." data-summary="Queue, triage and audit — enforced on the server, written in one transaction.">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="eyebrow reveal"><span class="num">02</span><span class="rule"></span><span class="label">Analyst workflow</span></div>
+          <h2 class="slide-title reveal" style="--d:.05s">From alert to <em>accountable decision.</em></h2>
+          <p class="lede reveal" style="--d:.09s">The queue, the triage action and the audit trail are one workflow — not three screens glued together.</p>
+        </div>
+
+        <div class="workflow-grid">
+          <article class="work-card card reveal" style="--d:.12s">
+            <div class="browser-frame">
+              <div class="browser-bar">
+                <span class="browser-dots"><i></i><i></i><i></i></span>
+                <span class="browser-url"><span class="lock">●</span> localhost:8080/alerts</span>
+              </div>
+              <div class="shot-clip">
+                <img class="zoomable" src="assets/screenshots/03-alerts.png" alt="Kestrel alert queue with severity chips, search, filters and 31 matching alerts" data-zoom-caption="Alert queue — severity chips, search, filters, source badges and pagination. Counts are live database queries scoped to the tenant.">
+              </div>
+            </div>
+            <div class="work-body">
+              <div class="work-step"><span class="step-label">STEP 01</span><span class="tag brand">Queue</span></div>
+              <h3>Filter and prioritise</h3>
+              <p>Severity chips, free-text search, status/source filters and pagination. An SSE banner announces new alerts while the page is open.</p>
+              <div class="work-tags"><span>31 matching</span><span>source badges</span><span>live SSE</span></div>
+            </div>
+          </article>
+
+          <article class="work-card card reveal" style="--d:.17s">
+            <div class="browser-frame">
+              <div class="browser-bar">
+                <span class="browser-dots"><i></i><i></i><i></i></span>
+                <span class="browser-url"><span class="lock">●</span> localhost:8080/alerts/kst-005</span>
+              </div>
+              <div class="shot-clip">
+                <img class="zoomable" src="assets/screenshots/04-alert-detail.png" alt="Alert detail page with detection summary, recommended next step, investigation timeline and triage form" data-zoom-caption="Alert detail and triage — detection summary, recommended next step, structured evidence, investigation timeline, and status / assignee / note controls.">
+              </div>
+            </div>
+            <div class="work-body">
+              <div class="work-step"><span class="step-label">STEP 02</span><span class="tag high">Triage</span></div>
+              <h3>Decide and record</h3>
+              <p>Set status, assign an owner and add a note. Role check, CSRF check, alert update, note and audit entry all commit in one transaction.</p>
+              <div class="work-tags"><span>status + assignee</span><span>append-only notes</span><span>one transaction</span></div>
+            </div>
+          </article>
+
+          <article class="work-card card reveal" style="--d:.22s">
+            <div class="browser-frame">
+              <div class="browser-bar">
+                <span class="browser-dots"><i></i><i></i><i></i></span>
+                <span class="browser-url"><span class="lock">●</span> localhost:8080/audit</span>
+              </div>
+              <div class="shot-clip">
+                <img class="zoomable" src="assets/screenshots/07-audit.png" alt="Audit trail page listing sign-ins, demo seed and bootstrap events with actor, action, target, detail and IP address" data-zoom-caption="Audit trail — append-only entries with actor, action, target, short detail, source address and timestamp; the latest 100 are shown per tenant.">
+              </div>
+            </div>
+            <div class="work-body">
+              <div class="work-step"><span class="step-label">STEP 03</span><span class="tag low">Audit</span></div>
+              <h3>Prove what happened</h3>
+              <p>Sign-ins, triage changes, note writes, key lifecycle and manual syncs are recorded with actor, target, detail, IP and timestamp.</p>
+              <div class="work-tags"><span>append-only</span><span>actor + IP</span><span>latest 100</span></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="insight-bar card reveal" style="--d:.28s">
+          <svg class="ic"><use href="#i-shield"/></svg>
+          <span><strong>Enforcement lives on the server.</strong> Every mutation re-checks role, CSRF and tenant — hiding a button in the UI is never the control.</span>
+          <span class="mono-right">viewer → 403 · cross-tenant id → 404</span>
+        </div>
+      </div>
+      <template class="slide-notes">
+        <p><strong>Triage workflow (≈2 min).</strong> In a live demo: click the <em>High</em> chip, open the brute-force or privileged-login alert, read the detection summary and recommended next step, set status to <em>Acknowledged</em>, assign the analyst, add a note, save, then return to the queue and open Audit briefly.</p>
+        <ul>
+          <li>Every mutation checks the role, checks the CSRF token, writes the note and the audit entry in one transaction.</li>
+          <li>A viewer calling the triage endpoint directly gets <strong>403</strong>; an analyst in another tenant gets <strong>404</strong>, so ids cannot be enumerated.</li>
+          <li>Notes are append-only and attributed; the timeline shows detection context first, then analyst actions.</li>
+        </ul>
+      </template>
+    </section>
+
+    <!-- ============================== SLIDE 5: DETECTION ============================== -->
+    <section class="slide" data-section="Detection" data-title="Rules are content, not code." data-summary="Five YAML detections, ATT&CK mapping, coalescing and the evaluation path.">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="eyebrow reveal"><span class="num">02</span><span class="rule"></span><span class="label">Detection engineering</span></div>
+          <h2 class="slide-title reveal" style="--d:.05s">Rules are content, <em>not code.</em></h2>
+          <p class="lede reveal" style="--d:.09s">Declarative YAML loaded at start-up. A rule maps observed behaviour to severity, an ATT&amp;CK technique and a recommended response.</p>
+        </div>
+
+        <div class="detect-grid">
+          <div class="detect-left">
+            <div class="code-card card reveal" style="--d:.12s">
+              <div class="code-head"><span class="code-file"><svg class="ic"><use href="#i-file"/></svg> app/rules/kestrel-rules.yml</span><span class="tag brand">KST-001</span></div>
+<pre><span class="c"># 5 rules loaded at process start-up</span>
+<span class="k">- id:</span> KST-001
+  <span class="k">name:</span> Brute-force login burst
+  <span class="k">type:</span> failed_logins
+  <span class="k">severity:</span> <span class="s">high</span>
+  <span class="k">mitre:</span> [<span class="s">"T1110"</span>]
+  <span class="k">window_seconds:</span> <span class="n">60</span>
+  <span class="k">threshold:</span> <span class="n">5</span>
+  <span class="k">cooldown_seconds:</span> <span class="n">300</span>
+  <span class="k">description:</span> &gt;-
+    Five or more failed logins from one source
+    address within 60 seconds.
+  <span class="k">recommendation:</span> &gt;-
+    Confirm the source is not a known scanner, block
+    the address at the edge firewall, verify whether
+    any attempt succeeded, and reset credentials if so.</pre>
+            </div>
+            <div class="engine-card card reveal" style="--d:.18s">
+              <div class="engine-head"><h3>Evaluation path — per accepted event</h3><span>tenant-scoped</span></div>
+              <div class="engine-steps">
+                <div class="engine-step"><b>01</b><div><strong>Normalise</strong><span>Aliases collapse to canonical types.</span></div></div>
+                <div class="engine-step"><b>02</b><div><strong>Persist</strong><span>Event written first; window counts it once.</span></div></div>
+                <div class="engine-step"><b>03</b><div><strong>Evaluate</strong><span>All enabled rules against PostgreSQL state.</span></div></div>
+                <div class="engine-step"><b>04</b><div><strong>Raise / coalesce</strong><span>Cooldown merges repeats; occurrences++.</span></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rules-card card reveal" style="--d:.15s">
+            <div class="rules-head"><h3>Rule catalogue</h3><span>5 loaded · exposed at /api/v1/rules</span></div>
+            <div class="rules-cols"><span>Rule</span><span>Detection</span><span>Signal</span><span>Severity</span><span>ATT&amp;CK</span></div>
+            <div class="rules-list">
+              <div class="rule-row">
+                <span class="rule-id">KST-001</span>
+                <div class="rule-name"><strong>Brute-force login burst</strong><span>failed_logins</span></div>
+                <span class="rule-signal">5+ failures from one source in 60 s</span>
+                <span class="tag high">High</span>
+                <span class="rule-technique">T1110</span>
+              </div>
+              <div class="rule-row">
+                <span class="rule-id">KST-002</span>
+                <div class="rule-name"><strong>Successful login in quiet hours</strong><span>unusual_hour</span></div>
+                <span class="rule-signal">Success between 00:00 and 05:00 UTC</span>
+                <span class="tag medium">Medium</span>
+                <span class="rule-technique">T1078</span>
+              </div>
+              <div class="rule-row">
+                <span class="rule-id">KST-003</span>
+                <div class="rule-name"><strong>HTTP request spike</strong><span>request_spike</span></div>
+                <span class="rule-signal">40+ requests from one source in 60 s</span>
+                <span class="tag medium">Medium</span>
+                <span class="rule-technique">T1499</span>
+              </div>
+              <div class="rule-row">
+                <span class="rule-id">KST-004</span>
+                <div class="rule-name"><strong>New source for an established user</strong><span>new_source</span></div>
+                <span class="rule-signal">First success from an unseen IP in 30 days</span>
+                <span class="tag low">Low</span>
+                <span class="rule-technique">T1078</span>
+              </div>
+              <div class="rule-row">
+                <span class="rule-id">KST-005</span>
+                <div class="rule-name"><strong>Privileged account login</strong><span>privileged_login</span></div>
+                <span class="rule-signal">root, admin, administrator, sudo, system</span>
+                <span class="tag high">High</span>
+                <span class="rule-technique">T1078.003</span>
+              </div>
+            </div>
+            <div class="rules-foot"><svg class="ic"><use href="#i-refresh"/></svg><span><strong>Coalescing:</strong> repeats inside a cooldown window merge into one alert and increment its occurrence count — queue noise goes down, evidence stays.</span></div>
+          </div>
+        </div>
+      </div>
+      <template class="slide-notes">
+        <p><strong>Detection content (≈1 min).</strong> Five YAML rules, each with severity, ATT&amp;CK technique, threshold or window, and a recommendation that appears on the alert detail page.</p>
+        <ul>
+          <li>Walk the table quickly: brute force (T1110), quiet-hours login, request spike (T1499), new source for an established user, privileged account login (T1078.003).</li>
+          <li>“Rules are content, not code: a SOC engineer edits YAML. The same catalogue is exposed at <code class="inline">/api/v1/rules</code>, so the UI cannot drift from the engine.”</li>
+          <li>Repeats coalesce: the fifth failed login raises KST-001; the sixth increments occurrences on the same alert instead of creating a new one. Wazuh mirrors these behaviours with local rules 100100–100140.</li>
+        </ul>
+      </template>
+    </section>
+
+    <!-- ============================== SLIDE 6: ARCHITECTURE ============================== -->
+    <section class="slide" data-section="Architecture" data-title="One signal path. A read-only boundary." data-summary="Client VM → Wazuh → Kestrel → PostgreSQL, with the read-only integration edge called out.">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="eyebrow reveal"><span class="num">03</span><span class="rule"></span><span class="label">Architecture</span></div>
+          <h2 class="slide-title reveal" style="--d:.05s">One signal path. <em>A read-only boundary.</em></h2>
+          <p class="lede reveal" style="--d:.09s">Wazuh owns endpoint detection and the index. Kestrel owns the analyst workflow and triage state — and reads Wazuh only through a polling boundary.</p>
+        </div>
+
+        <div class="arch-card card reveal" style="--d:.12s">
+          <svg class="arch-svg" viewBox="0 0 1424 508" role="img" aria-label="Architecture diagram: client VM wazuh-agent forwards to Wazuh manager on the server VM; Filebeat ships over mTLS to the Wazuh indexer; Kestrel dashboard polls the indexer read-only and stores alerts, notes and audit in PostgreSQL, with optional Redis; analyst and producer traffic enters through Nginx.">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#6f8bb0"/></marker>
+              <marker id="arrA" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#f3b45f"/></marker>
+            </defs>
+
+            <!-- client VM -->
+            <rect class="d-zone" x="0" y="0" width="248" height="236" rx="14"/>
+            <text class="d-label" x="16" y="27">CLIENT VM</text>
+            <text class="d-sub" x="16" y="45">192.168.56.10 · Ubuntu 22.04</text>
+            <rect class="d-box" x="14" y="62" width="220" height="62" rx="11"/>
+            <text class="d-title-sm" x="28" y="86">kestrel-demo-logger</text>
+            <text class="d-desc-sm" x="28" y="105">synthetic lines · /var/log/kestrel</text>
+            <path class="d-line" d="M124 124V156" marker-end="url(#arr)"/>
+            <rect class="d-box-hot" x="14" y="160" width="220" height="60" rx="11"/>
+            <text class="d-title-sm" x="28" y="184">wazuh-agent</text>
+            <text class="d-desc-sm" x="28" y="202">offline buffer · FIM · log collection</text>
+
+            <!-- analyst & producers -->
+            <rect class="d-zone" x="0" y="270" width="248" height="238" rx="14"/>
+            <text class="d-label" x="16" y="296">ANALYST &amp; PRODUCERS</text>
+            <text class="d-sub" x="16" y="314">HTTP(S) to the public origin</text>
+            <rect class="d-box" x="14" y="330" width="220" height="64" rx="11"/>
+            <text class="d-title-sm" x="28" y="354">Analyst browser</text>
+            <text class="d-desc-sm" x="28" y="372">session cookie + CSRF token</text>
+            <rect class="d-box" x="14" y="414" width="220" height="64" rx="11"/>
+            <text class="d-title-sm" x="28" y="438">Synthetic producer</text>
+            <text class="d-desc-sm" x="28" y="456">X-API-Key · tenant from key</text>
+
+            <!-- server VM -->
+            <rect class="d-zone" x="316" y="0" width="1108" height="508" rx="16"/>
+            <text class="d-label" x="336" y="27">SERVER VM</text>
+            <text class="d-sub" x="336" y="45">192.168.56.20 · 6 GB · Nginx edge + stateless app + data tier</text>
+
+            <!-- Wazuh zone -->
+            <rect class="d-zone-wazuh" x="338" y="64" width="702" height="216" rx="12"/>
+            <text class="d-label-brand" x="354" y="88">WAZUH TRUST ZONE</text>
+            <text class="d-note" x="1024" y="88" text-anchor="end">optional tier · profile: wazuh</text>
+            <rect class="d-box-hot" x="354" y="106" width="198" height="100" rx="11"/>
+            <text class="d-title-sm" x="368" y="130">wazuh.manager</text>
+            <text class="d-desc-sm" x="368" y="148">decoders + local rules</text>
+            <text class="d-desc-sm" x="368" y="164">100100–100140</text>
+            <text class="d-sub" x="368" y="187">1514 · 1515 · 55000</text>
+            <path class="d-line" d="M554 156H584" marker-end="url(#arr)"/>
+            <rect class="d-box" x="586" y="106" width="110" height="100" rx="11"/>
+            <text class="d-title-sm" x="598" y="130">Filebeat</text>
+            <text class="d-desc-sm" x="598" y="148">mTLS</text>
+            <text class="d-desc-sm" x="598" y="164">shipper</text>
+            <text class="d-sub" x="598" y="187">client cert</text>
+            <path class="d-line" d="M698 156H728" marker-end="url(#arr)"/>
+            <rect class="d-box-hot" x="730" y="106" width="290" height="100" rx="11"/>
+            <text class="d-title-sm" x="746" y="130">wazuh.indexer</text>
+            <text class="d-desc-sm" x="746" y="148">wazuh-alerts-* indices</text>
+            <text class="d-desc-sm" x="746" y="164">HTTPS :9200 · TLS</text>
+            <text class="d-sub" x="746" y="187">searched read-only by Kestrel</text>
+            <text class="d-note" x="354" y="244">agent protocol 1514/tcp → decode → local rules → Filebeat mTLS → indexer</text>
+
+            <!-- Kestrel zone -->
+            <rect class="d-zone-app" x="338" y="302" width="702" height="194" rx="12"/>
+            <text class="d-label-blue" x="354" y="326">KESTREL APPLICATION</text>
+            <text class="d-note" x="1024" y="326" text-anchor="end">one image · stateless web tier</text>
+            <rect class="d-box" x="354" y="350" width="124" height="118" rx="11"/>
+            <text class="d-title-sm" x="368" y="374">Nginx</text>
+            <text class="d-desc-sm" x="368" y="393">:80 edge</text>
+            <text class="d-desc-sm" x="368" y="409">gzip + limits</text>
+            <text class="d-desc-sm" x="368" y="425">single origin</text>
+            <path class="d-line" d="M480 408H512" marker-end="url(#arr)"/>
+            <rect class="d-box-hot" x="516" y="342" width="220" height="132" rx="12"/>
+            <text class="d-title" x="532" y="368">Kestrel dashboard</text>
+            <text class="d-desc" x="532" y="388">FastAPI :8000 · Jinja2</text>
+            <text class="d-desc" x="532" y="405">REST + SSE · detection engine</text>
+            <rect x="532" y="436" width="88" height="22" rx="6" fill="rgba(47,214,189,.12)" stroke="rgba(47,214,189,.34)"/>
+            <text x="576" y="451" text-anchor="middle" style="font:700 9.5px var(--mono);fill:#5eead4">2 replicas</text>
+            <rect x="626" y="436" width="78" height="22" rx="6" fill="rgba(47,214,189,.12)" stroke="rgba(47,214,189,.34)"/>
+            <text x="665" y="451" text-anchor="middle" style="font:700 9.5px var(--mono);fill:#5eead4">HPA 2→4</text>
+            <path class="d-line" d="M738 388H762V373H786" marker-end="url(#arr)"/>
+            <path class="d-line" d="M738 430H762V445H786" marker-end="url(#arr)"/>
+            <rect class="d-box" x="790" y="342" width="232" height="62" rx="11"/>
+            <text class="d-title-sm" x="804" y="367">PostgreSQL 16</text>
+            <text class="d-desc-sm" x="804" y="386">triage store · alerts, notes, audit</text>
+            <rect class="d-box" x="790" y="416" width="232" height="58" rx="11"/>
+            <text class="d-title-sm" x="804" y="440">Redis 7</text>
+            <text class="d-desc-sm" x="804" y="458">optional cache · degrades gracefully</text>
+
+            <!-- read-only poll -->
+            <path class="d-line-amber" d="M640 342V284H860V212" marker-end="url(#arrA)"/>
+            <text x="742" y="274" text-anchor="middle" style="font:600 10px var(--mono);fill:#f3b45f">read-only poll · every 45 s</text>
+            <rect x="874" y="270" width="90" height="22" rx="6" fill="rgba(243,180,95,.12)" stroke="rgba(243,180,95,.36)"/>
+            <text x="919" y="285" text-anchor="middle" style="font:700 9px var(--mono);letter-spacing:.08em;fill:#f3b45f">READ-ONLY</text>
+
+            <!-- trust boundary callout -->
+            <rect class="d-box-amber" x="1062" y="64" width="340" height="432" rx="14"/>
+            <text class="d-label-amber" x="1082" y="94">READ-ONLY BOUNDARY</text>
+            <text class="d-quote" x="1082" y="130">Kestrel observes Wazuh.</text>
+            <text class="d-quote" x="1082" y="156">It never writes to Wazuh</text>
+            <text class="d-quote" x="1082" y="182">indices and never runs</text>
+            <text class="d-quote" x="1082" y="208">active responses.</text>
+            <path d="M1082 230H1382" stroke="rgba(243,180,95,.2)" stroke-width="1"/>
+            <circle cx="1086" cy="255" r="2.5" fill="#f3b45f"/>
+            <text class="d-check" x="1098" y="260">Polls wazuh-alerts-* every 45 s</text>
+            <text class="d-desc-sm" x="1098" y="278">range query · size 100</text>
+            <circle cx="1086" cy="303" r="2.5" fill="#f3b45f"/>
+            <text class="d-check" x="1098" y="308">Materialises alerts in PostgreSQL</text>
+            <text class="d-desc-sm" x="1098" y="326">unique wazuh_doc_id → idempotent retries</text>
+            <circle cx="1086" cy="351" r="2.5" fill="#f3b45f"/>
+            <text class="d-check" x="1098" y="356">pg_try_advisory_lock</text>
+            <text class="d-desc-sm" x="1098" y="374">only one replica polls or seeds at a time</text>
+            <circle cx="1086" cy="399" r="2.5" fill="#f3b45f"/>
+            <text class="d-check" x="1098" y="404">Triage state stays relational</text>
+            <text class="d-desc-sm" x="1098" y="422">notes, assignee, audit, tenant joins</text>
+            <path d="M1082 440H1382" stroke="rgba(243,180,95,.2)" stroke-width="1"/>
+            <text class="d-sub" x="1082" y="462">Wazuh owns detection + indices.</text>
+            <text class="d-sub" x="1082" y="479">Kestrel owns the analyst workflow.</text>
+
+            <!-- cross-boundary arrows -->
+            <path class="d-line" d="M234 190H286V156H350" marker-end="url(#arr)"/>
+            <text class="d-note" x="287" y="212" text-anchor="middle">agent proto</text>
+            <text class="d-note" x="287" y="225" text-anchor="middle">1514/tcp</text>
+            <path class="d-line" d="M234 362H282V402H350" marker-end="url(#arr)"/>
+            <path class="d-line" d="M234 446H300V432H350" marker-end="url(#arr)"/>
+            <text class="d-note" x="286" y="350" text-anchor="middle">cookie</text>
+            <text class="d-note" x="286" y="470" text-anchor="middle">API key</text>
+          </svg>
+        </div>
+
+        <div class="arch-insights reveal" style="--d:.2s">
+          <div class="arch-insight amber"><svg class="ic"><use href="#i-shield"/></svg><div><strong>Read-only by design</strong><span>Wazuh owns detection and indices; Kestrel never dual-writes.</span></div></div>
+          <div class="arch-insight blue"><svg class="ic"><use href="#i-database"/></svg><div><strong>Materialised for triage</strong><span>Local relational state keeps notes, joins and audit fast.</span></div></div>
+          <div class="arch-insight"><svg class="ic"><use href="#i-layers"/></svg><div><strong>Safe at 2+ replicas</strong><span>Advisory lock + unique doc id make polling idempotent.</span></div></div>
+        </div>
+      </div>
+      <template class="slide-notes">
+        <p><strong>Architecture (≈1 min).</strong> Follow the signal path left to right and top to bottom. The client VM runs <code class="inline">wazuh-agent</code> plus the synthetic <code class="inline">kestrel-demo-logger</code>. The agent speaks the encrypted agent protocol on 1514/tcp to the Wazuh manager on the server VM.</p>
+        <ul>
+          <li>The manager decodes logs and applies local rules 100100–100140; Filebeat ships alerts to the indexer over mutual TLS. <strong>Agents cannot write directly to the indexer — the manager is mandatory.</strong></li>
+          <li>Kestrel polls <code class="inline">wazuh-alerts-*</code> every 45 s, read-only, and materialises new documents into PostgreSQL keyed by the Wazuh <code class="inline">_id</code>. It never writes to Wazuh.</li>
+          <li>Analysts and producers enter through Nginx. Sessions are signed JWTs; API keys identify the tenant on ingest. PostgreSQL holds alerts, notes, users and audit; Redis is optional and degrades gracefully.</li>
+          <li>In the hybrid stage the dashboard moves into minikube pods while PostgreSQL, Redis and Wazuh stay on the VM.</li>
+        </ul>
+      </template>
+    </section>
+
+    <!-- ============================== SLIDE 7: WAZUH / DATA PLANE ============================== -->
+    <section class="slide" data-section="Data plane" data-title="Two detection sources. One triage queue." data-summary="Kestrel's YAML engine and the optional Wazuh path converge in PostgreSQL.">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="eyebrow reveal"><span class="num">03</span><span class="rule"></span><span class="label">Data plane</span></div>
+          <h2 class="slide-title reveal" style="--d:.05s">Two detection sources. <em>One triage queue.</em></h2>
+          <p class="lede reveal" style="--d:.09s">The built-in engine makes Kestrel demonstrable without Wazuh and deterministic to replay. The Wazuh path connects it to real endpoint telemetry.</p>
+        </div>
+
+        <div class="wazuh-grid">
+          <div class="source-cards">
+            <article class="source-card card reveal" style="--d:.12s">
+              <div class="source-head">
+                <span class="source-icon"><svg class="ic"><use href="#i-activity"/></svg></span>
+                <h3>Kestrel YAML engine</h3>
+                <span class="tag brand">Always on</span>
+              </div>
+              <p>Events posted to <code class="inline">POST /api/v1/ingest</code> are normalised, persisted and evaluated against <strong>tenant-scoped PostgreSQL state</strong>. Any HTTP producer works; the response returns the event id and any alerts raised or coalesced.</p>
+              <div class="source-snippet">
+                <span class="ss-line"><span class="ss-key">POST</span> /api/v1/ingest <span class="ss-dim">· X-API-Key: kst_live_…</span> <span class="ss-key">→ 202</span></span>
+                <span class="ss-line ss-dim">{ "accepted": true, "event_id": …, "alerts": [ … ] }</span>
+              </div>
+              <div class="source-tags"><span>KST-001 … KST-005</span><span>deterministic replay</span><span>offline demo</span><span>unit-tested thresholds</span></div>
+            </article>
+            <article class="source-card amber card reveal" style="--d:.17s">
+              <div class="source-head">
+                <span class="source-icon"><svg class="ic"><use href="#i-scan"/></svg></span>
+                <h3>Wazuh endpoint path</h3>
+                <span class="tag amber">Optional tier</span>
+              </div>
+              <p>The agent forwards logs to the manager; a custom decoder extracts <code class="inline">data.*</code> fields and local rules <strong>100100–100140</strong> mirror the same behaviours — frequency, quiet hours, privileged login. Alerts land with a <strong>Wazuh</strong> badge beside Kestrel’s own.</p>
+              <div class="source-snippet amber">
+                <span class="ss-line"><span class="ss-key">rule.id</span> 100111 <span class="ss-dim">·</span> <span class="ss-key">level</span> 10 <span class="ss-dim">·</span> <span class="ss-key">data.tenant</span> "kestrel-labs"</span>
+                <span class="ss-line ss-dim">"Kestrel: brute-force authentication burst from 203.0.113.66"</span>
+              </div>
+              <div class="source-tags"><span>custom decoder</span><span>rules 100100–100140</span><span>Filebeat mTLS</span><span>tenant slug in data.tenant</span></div>
+            </article>
+          </div>
+
+          <div class="wazuh-shot reveal" style="--d:.15s">
+            <div class="browser-frame">
+              <div class="browser-bar">
+                <span class="browser-dots"><i></i><i></i><i></i></span>
+                <span class="browser-url"><span class="lock">●</span> localhost:8080/agents — Monitored fleet</span>
+              </div>
+              <div class="shot-clip">
+                <img class="zoomable" src="assets/screenshots/05-agents.png" alt="Kestrel agents page showing enrolled Wazuh agents, active status, manager URL, last seen and client-side log sources" data-zoom-caption="Monitored fleet — enrolled Wazuh agents with address, OS, version, status and last-seen time. Agent rows are upserted from telemetry or Wazuh alerts; status is stale after 15 minutes.">
+              </div>
+            </div>
+            <div class="shot-caption"><span><b>Fleet</b> — client VM and server VM reporting through the manager</span><span>click to zoom</span></div>
+          </div>
+        </div>
+
+        <div class="mini-pipeline card reveal" style="--d:.23s">
+          <div class="mp-title"><strong>Endpoint signal</strong><span>if enabled</span></div>
+          <div class="mp-step"><strong>wazuh-agent</strong><span>client VM · demo.log</span></div>
+          <span class="mp-arrow"><svg class="ic"><use href="#i-arrow-right"/></svg></span>
+          <div class="mp-step"><strong>manager</strong><span>decode + 100100–100140</span></div>
+          <span class="mp-arrow"><svg class="ic"><use href="#i-arrow-right"/></svg></span>
+          <div class="mp-step"><strong>Filebeat</strong><span>mTLS shipper</span></div>
+          <span class="mp-arrow"><svg class="ic"><use href="#i-arrow-right"/></svg></span>
+          <div class="mp-step"><strong>indexer</strong><span>wazuh-alerts-*</span></div>
+          <span class="mp-arrow"><svg class="ic"><use href="#i-arrow-right"/></svg></span>
+          <div class="mp-step hot"><strong>read-only poll</strong><span>45 s · size 100</span></div>
+          <span class="mp-arrow"><svg class="ic"><use href="#i-arrow-right"/></svg></span>
+          <div class="mp-step hot"><strong>PostgreSQL</strong><span>materialised queue</span></div>
+        </div>
+      </div>
+      <template class="slide-notes">
+        <p><strong>Wazuh path (≈2 min if enabled).</strong> Explain why two sources exist: Wazuh handles endpoint rules and indexing; the YAML engine keeps the service testable offline, lets any producer ingest, and supports deterministic replay.</p>
+        <ul>
+          <li>Fleet page: client VM at 192.168.56.10 and server VM at 192.168.56.20 are active. A row becomes stale after 15 minutes without telemetry.</li>
+          <li>Terminal checks: <code class="inline">docker compose exec wazuh.manager /var/ossec/bin/agent_control -l</code>, then tail <code class="inline">alerts.json</code> for rule description, level and data fields; show the custom decoder/rules files.</li>
+          <li>In Settings → Sync, trigger the manual poll and point at the new Wazuh badge in the queue.</li>
+          <li><strong>Dedupe:</strong> <code class="inline">pg_try_advisory_lock</code> lets one replica poll; <code class="inline">wazuh_doc_id</code> is unique, so retries are idempotent. “Wazuh owns detection at the endpoint and the index; Kestrel owns the analyst workflow. The boundary is read-only.”</li>
+        </ul>
+      </template>
+    </section>
+
+    <!-- ============================== SLIDE 8: SECURITY ============================== -->
+    <section class="slide" data-section="Security" data-title="Designed like a multi-tenant service." data-summary="Identity, tenant isolation, hashed keys, browser controls, rate limits and hardened runtime.">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="eyebrow reveal"><span class="num">04</span><span class="rule"></span><span class="label">Security model</span></div>
+          <h2 class="slide-title reveal" style="--d:.05s">Designed like a <em>multi-tenant service.</em></h2>
+          <p class="lede reveal" style="--d:.09s">Nothing sensitive is trusted to the browser. Every request re-checks role and tenant, and the runtime is hardened at the edge, application and pod layers.</p>
+        </div>
+
+        <div class="security-grid">
+          <article class="sec-card card reveal" style="--d:.11s">
+            <div class="sec-top"><span class="sec-icon"><svg class="ic"><use href="#i-key"/></svg></span><span class="sec-num">01 / IDENTITY</span></div>
+            <h3>Identity &amp; sessions</h3>
+            <p>Passwords are PBKDF2-SHA256 with 260,000 iterations. A signed JWT carries <code class="inline">sub</code>, <code class="inline">tid</code>, <code class="inline">role</code>, <code class="inline">csrf</code> and <code class="inline">exp</code> inside an <code class="inline">HttpOnly</code>, <code class="inline">SameSite=Lax</code> cookie; 8 h expiry, <code class="inline">Secure</code> on HTTPS.</p>
+            <div class="sec-foot"><span>PBKDF2 260k</span><span>JWT · 8 h</span><span>HttpOnly</span><span>SameSite=Lax</span></div>
+          </article>
+
+          <article class="sec-card card reveal" style="--d:.14s">
+            <div class="sec-top"><span class="sec-icon blue"><svg class="ic"><use href="#i-users"/></svg></span><span class="sec-num">02 / ISOLATION</span></div>
+            <h3>Tenant isolation</h3>
+            <p>Every query filters on <code class="inline">tenant_id</code> in <code class="inline">services.py</code>. On ingest, the API key determines the tenant — never the payload. Cross-tenant object ids return <strong>404</strong>, not 403, so they cannot be enumerated.</p>
+            <div class="sec-foot"><span>viewer &lt; analyst &lt; admin</span><span>404 on foreign ids</span><span>server-side only</span></div>
+          </article>
+
+          <article class="sec-card card reveal" style="--d:.17s">
+            <div class="sec-top"><span class="sec-icon amber"><svg class="ic"><use href="#i-lock"/></svg></span><span class="sec-num">03 / MACHINE ACCESS</span></div>
+            <h3>Hashed keys &amp; CSRF</h3>
+            <p>API keys look like <code class="inline">kst_live_…</code> and are stored only as a SHA-256 digest plus a 16-character prefix; revocation is immediate. Cookie-authenticated writes need a per-session CSRF token and a matching Origin.</p>
+            <div class="sec-foot"><span>SHA-256 only</span><span>revocable</span><span>last_used_at</span><span>Origin check</span></div>
+          </article>
+
+          <article class="sec-card card reveal" style="--d:.2s">
+            <div class="sec-top"><span class="sec-icon violet"><svg class="ic"><use href="#i-shield"/></svg></span><span class="sec-num">04 / BROWSER &amp; DATA</span></div>
+            <h3>Injection &amp; browser controls</h3>
+            <p>SQLAlchemy bound parameters, Jinja autoescaping without <code class="inline">|safe</code> on user or Wazuh data, and SSE payloads written with <code class="inline">textContent</code>. A strict CSP, <code class="inline">X-Frame-Options: DENY</code>, <code class="inline">nosniff</code> and a same-origin referrer policy close the edges.</p>
+            <div class="sec-foot"><span>strict CSP</span><span>frame-ancestors 'none'</span><span>bound params</span></div>
+          </article>
+
+          <article class="sec-card card reveal" style="--d:.23s">
+            <div class="sec-top"><span class="sec-icon amber"><svg class="ic"><use href="#i-clock"/></svg></span><span class="sec-num">05 / ABUSE CONTROL</span></div>
+            <h3>Layered rate limits</h3>
+            <p>Nginx guards ingest at 10 r/s with a burst of 40 and login at 20 r/min. The app adds 600 events/min per key + address, 12 login attempts per 5 min, a 2 MB body cap and bounded page sizes.</p>
+            <div class="sec-foot"><span>Nginx 10 r/s</span><span>600 / min / key</span><span>2 MB body cap</span></div>
+          </article>
+
+          <article class="sec-card card reveal" style="--d:.26s">
+            <div class="sec-top"><span class="sec-icon"><svg class="ic"><use href="#i-package"/></svg></span><span class="sec-num">06 / RUNTIME</span></div>
+            <h3>Container &amp; pod hardening</h3>
+            <p>Runs as non-root UID 10001 with a read-only root filesystem, all capabilities dropped, <code class="inline">no-new-privileges</code>, seccomp <code class="inline">RuntimeDefault</code>, no service-account token, and a Kubernetes NetworkPolicy under the restricted Pod Security Standard.</p>
+            <div class="sec-foot"><span>UID 10001</span><span>read-only rootfs</span><span>drop ALL</span><span>NetworkPolicy</span></div>
+          </article>
+        </div>
+
+        <div class="residual-bar card reveal" style="--d:.3s">
+          <svg class="ic"><use href="#i-alert"/></svg>
+          <strong>Residual risks, stated honestly:</strong>
+          <div class="res-chips">
+            <span>HTTP in the lab</span><span>per-replica in-memory limits</span><span>no MFA / reset flow</span><span>single-node Wazuh</span><span>rotate the demo Wazuh password</span>
+          </div>
+          <span class="res-note">full list · docs/04-security-model.md</span>
+        </div>
+      </div>
+      <template class="slide-notes">
+        <p><strong>Security (≈1 min).</strong> Frame this as a small multi-tenant service, not a toy: assets are alert data, triage notes, credentials, API keys and the Wazuh channel.</p>
+        <ul>
+          <li><strong>Tenant isolation:</strong> the API key determines the tenant on ingest, never the request body. A foreign id returns 404 so ids cannot be enumerated; the UI only hides controls, the server enforces roles.</li>
+          <li><strong>Keys and CSRF:</strong> only a SHA-256 digest and prefix are stored, so a database leak does not expose usable producer keys. CSRF is required for cookie-authenticated writes; bearer calls are immune by construction.</li>
+          <li><strong>Defence in depth:</strong> strict CSP and autoescaping against XSS, bound parameters against SQL injection, layered rate limits, non-root read-only containers, dropped capabilities and NetworkPolicy.</li>
+          <li><strong>Be candid:</strong> the lab uses HTTP on a host-only network, the app rate limiter is per replica, there is no MFA or token revocation list, and the Wazuh demo password must be rotated before recording or exposing anything.</li>
+        </ul>
+      </template>
+    </section>
+
+    <!-- ============================== SLIDE 9: FOUR WAYS ============================== -->
+    <section class="slide" data-section="One service, four ways" data-title="Same image. Same code. Four operational models." data-summary="VM, Compose, Kubernetes standalone and hybrid — compared at a glance.">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="eyebrow reveal"><span class="num">05</span><span class="rule"></span><span class="label">One service, four ways</span></div>
+          <h2 class="slide-title reveal" style="--d:.05s">Same image. Same code. <em>Four operational models.</em></h2>
+        </div>
+
+        <div class="artifact-bar card reveal" style="--d:.09s">
+          <span class="artifact-icon"><svg class="ic"><use href="#i-package"/></svg></span>
+          <div class="artifact-label"><span>One artifact</span><strong>kestrel/soc-dashboard:1.0.0</strong></div>
+          <span class="artifact-arrow"><svg class="ic"><use href="#i-arrow-right"/></svg><svg class="ic"><use href="#i-arrow-right"/></svg></span>
+          <div class="artifact-label"><span>Only the surrounding infrastructure changes</span><strong>Compose · systemd · Kustomize · secrets</strong></div>
+          <div class="artifact-notes"><span>FastAPI · Jinja2 · vanilla JS</span><span>no CDN</span><span>offline-first</span><span>MIT</span></div>
+        </div>
+
+        <div class="ways-grid">
+          <article class="way-card card tone-amber reveal" style="--d:.13s">
+            <div class="way-top"><span class="way-stage">STAGE 1</span><span class="way-icon"><svg class="ic"><use href="#i-server"/></svg></span></div>
+            <h3>Native VM</h3>
+            <p class="way-desc">systemd + Nginx + native PostgreSQL and Wazuh packages on one server VM.</p>
+            <div class="way-diagram">
+              <div class="wd-row"><span class="wd-box">Analyst</span><span class="wd-arrow">→</span><span class="wd-box">Nginx :80</span></div>
+              <div class="wd-row"><span class="wd-box hot">systemd dashboard</span><span class="wd-arrow">→</span><span class="wd-box">PostgreSQL 16</span></div>
+              <div class="wd-row"><span class="wd-box dim">wazuh-agent</span><span class="wd-arrow">→</span><span class="wd-box dim">Wazuh manager + indexer</span></div>
+              <div class="wd-note">unit runs as user <b>kestrel</b> · env in <b>/etc/kestrel</b></div>
+            </div>
+            <ul class="way-points">
+              <li><svg class="ic"><use href="#i-check"/></svg><span>Single host, single failure domain</span></li>
+              <li><svg class="ic"><use href="#i-check"/></svg><span>Fastest path to a working service</span></li>
+            </ul>
+            <div class="way-meta">
+              <div><span>App</span><b>systemd unit · uvicorn</b></div>
+              <div><span>Data</span><b>native · local disk</b></div>
+            </div>
+            <div class="way-cmd"><span class="prompt">$</span> sudo ./deploy/vm/install.sh</div>
+            <div class="way-best">Lowest complexity · single host</div>
+          </article>
+
+          <article class="way-card card tone-brand reveal" style="--d:.17s">
+            <div class="way-top"><span class="way-stage">STAGE 2</span><span class="way-icon"><svg class="ic"><use href="#i-layers"/></svg></span></div>
+            <h3>Containers</h3>
+            <p class="way-desc">Compose core stack with healthchecks, named volumes and optional Wazuh profiles.</p>
+            <div class="way-diagram">
+              <div class="wd-row"><span class="wd-box">nginx:1.27</span><span class="wd-arrow">→</span><span class="wd-box hot">dashboard :8000</span></div>
+              <div class="wd-row"><span class="wd-box">postgres:16</span><span class="wd-box">redis:7</span></div>
+              <div class="wd-row"><span class="wd-box dim">wazuh.manager</span><span class="wd-box dim">wazuh.indexer</span></div>
+              <div class="wd-note">profiles: <b>wazuh</b> · <b>wazuh-ui</b> · <b>demo</b></div>
+            </div>
+            <ul class="way-points">
+              <li><svg class="ic"><use href="#i-check"/></svg><span>One command to start the full stack</span></li>
+              <li><svg class="ic"><use href="#i-check"/></svg><span>Profiles add Wazuh only when needed</span></li>
+            </ul>
+            <div class="way-meta">
+              <div><span>App</span><b>dashboard container</b></div>
+              <div><span>Data</span><b>named volumes</b></div>
+            </div>
+            <div class="way-cmd"><span class="prompt">$</span> make up <span style="color:#5f7798">· make up-wazuh</span></div>
+            <div class="way-best">Repeatable demo · resettable</div>
+          </article>
+
+          <article class="way-card card tone-blue reveal" style="--d:.21s">
+            <div class="way-top"><span class="way-stage">STAGE 3</span><span class="way-icon"><svg class="ic"><use href="#i-network"/></svg></span></div>
+            <h3>Kubernetes</h3>
+            <p class="way-desc">Standalone minikube: the app, PostgreSQL and Redis all run in-cluster.</p>
+            <div class="way-diagram">
+              <div class="wd-row"><span class="wd-box">Ingress / :30080</span><span class="wd-arrow">→</span><span class="wd-box hot">dashboard ×2</span></div>
+              <div class="wd-row"><span class="wd-box">PostgreSQL STS</span><span class="wd-box">Redis STS</span></div>
+              <div class="wd-row"><span class="wd-box">HPA 2→4</span><span class="wd-box">PDB minAvailable 1</span></div>
+              <div class="wd-note">restricted PSS · NetworkPolicy · <b>Wazuh polling off</b></div>
+            </div>
+            <ul class="way-points">
+              <li><svg class="ic"><use href="#i-check"/></svg><span>Portable manifests via Kustomize</span></li>
+              <li><svg class="ic"><use href="#i-check"/></svg><span>Pure in-cluster proof, PVC-backed</span></li>
+            </ul>
+            <div class="way-meta">
+              <div><span>App</span><b>2+ pods · HPA</b></div>
+              <div><span>Data</span><b>StatefulSets + PVC</b></div>
+            </div>
+            <div class="way-cmd"><span class="prompt">$</span> make k8s-standalone</div>
+            <div class="way-best">Portability proof · in-cluster</div>
+          </article>
+
+          <article class="way-card card tone-violet reveal" style="--d:.25s">
+            <div class="way-top"><span class="way-stage">STAGE 4</span><span class="way-icon"><svg class="ic"><use href="#i-link"/></svg></span></div>
+            <h3>Hybrid</h3>
+            <p class="way-desc">Dashboard pods in minikube; PostgreSQL, Redis and Wazuh stay on the server VM.</p>
+            <div class="way-diagram">
+              <div class="wd-row"><span class="wd-box">NodePort :30080</span><span class="wd-arrow">→</span><span class="wd-box hot">dashboard ×2</span></div>
+              <div class="wd-row"><span class="wd-box dim">host.minikube.internal</span><span class="wd-arrow">→</span><span class="wd-box">VM data + Wazuh</span></div>
+              <div class="wd-row"><span class="wd-box">PostgreSQL :5432</span><span class="wd-box">Wazuh :9200</span></div>
+              <div class="wd-note">overlay: <b>deploy/kubernetes/overlays/hybrid</b></div>
+            </div>
+            <ul class="way-points">
+              <li><svg class="ic"><use href="#i-check"/></svg><span>App scales independently of data</span></li>
+              <li><svg class="ic"><use href="#i-check"/></svg><span>Data stays close to Wazuh on the VM</span></li>
+            </ul>
+            <div class="way-meta">
+              <div><span>App</span><b>minikube pods · HPA</b></div>
+              <div><span>Data</span><b>VM containers + volumes</b></div>
+            </div>
+            <div class="way-cmd"><span class="prompt">$</span> make k8s-up</div>
+            <div class="way-best">Target architecture · data locality</div>
+          </article>
+        </div>
+      </div>
+      <template class="slide-notes">
+        <p><strong>Four ways (≈2 min).</strong> This is the core claim of the project: one codebase, one image, four operational models. Only the surrounding infrastructure changes — Compose, systemd, Kustomize and how secrets are supplied.</p>
+        <ul>
+          <li><strong>Stage 1 — VM:</strong> systemd unit, Nginx, native PostgreSQL and Wazuh on the server VM; one host, lowest complexity.</li>
+          <li><strong>Stage 2 — Compose:</strong> the same image with named volumes and optional Wazuh profiles; the repeatable demo.</li>
+          <li><strong>Stage 3 — Kubernetes standalone:</strong> app, PostgreSQL and Redis all in minikube; Wazuh polling off; the portability proof.</li>
+          <li><strong>Stage 4 — Hybrid:</strong> app in minikube, data and Wazuh on the VM; the target architecture.</li>
+        </ul>
+        <p>Transition: “Next, two slides on how each stage is actually put together.”</p>
+      </template>
+    </section>
+
+    <!-- ============================== SLIDE 10: VM + COMPOSE ============================== -->
+    <section class="slide" data-section="Stages 1 & 2" data-title="From one box to repeatable stacks." data-summary="Native VM and Docker Compose: topology, commands, hardening and trade-offs.">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="eyebrow amber reveal"><span class="num">05</span><span class="rule"></span><span class="label">Stages 1 &amp; 2 · VM and Compose</span></div>
+          <h2 class="slide-title reveal" style="--d:.05s">From one box to <em>repeatable stacks.</em></h2>
+          <p class="lede reveal" style="--d:.09s">Stage 1 proves the service on native Linux services. Stage 2 packages the identical image with Compose for a repeatable, resettable lab.</p>
+        </div>
+
+        <div class="stage-grid">
+          <article class="stage-card card tone-amber reveal" style="--d:.12s">
+            <div class="stage-head">
+              <div class="stage-id"><span class="stage-pill">STAGE 1</span><span class="stage-sub">server VM · native services</span></div>
+              <span class="stage-icon"><svg class="ic"><use href="#i-server"/></svg></span>
+            </div>
+            <div class="stage-title-row"><h3>Native VM</h3><span class="tag amber">Lowest complexity</span></div>
+            <div class="stage-topo">
+              <div class="topo-box"><strong>Nginx :80</strong><span>reverse proxy</span></div>
+              <span class="topo-arrow"><svg class="ic"><use href="#i-arrow-right"/></svg></span>
+              <div class="topo-box hot"><strong>systemd dashboard</strong><span>uvicorn :8000</span></div>
+              <span class="topo-arrow"><svg class="ic"><use href="#i-arrow-right"/></svg></span>
+              <div class="topo-box"><strong>PostgreSQL 16</strong><span>native · triage store</span></div>
+              <span class="topo-arrow"><svg class="ic"><use href="#i-arrow-right"/></svg></span>
+              <div class="topo-box"><strong>Wazuh on VM</strong><span>manager + indexer</span></div>
+            </div>
+            <ul class="check-list">
+              <li><svg class="ic"><use href="#i-check"/></svg><span><strong>Ubuntu Server 22.04</strong>, 6 GB server VM; the systemd unit runs as unprivileged <code class="inline">kestrel</code> behind Nginx on :80.</span></li>
+              <li><svg class="ic"><use href="#i-check"/></svg><span>Native <strong>PostgreSQL 16</strong> plus Wazuh packages on the same host; secrets live in <code class="inline">/etc/kestrel/kestrel.env</code> (0640).</span></li>
+              <li><svg class="ic"><use href="#i-check"/></svg><span>Scale vertically with uvicorn workers; <code class="inline">systemctl restart</code> brings brief downtime — no rolling update.</span></li>
+              <li><svg class="ic"><use href="#i-check"/></svg><span>The client VM agent forwards to <code class="inline">192.168.56.20:1514</code>; the synthetic demo logger writes a line every few seconds.</span></li>
+            </ul>
+            <div class="stage-tradeoff"><svg class="ic"><use href="#i-alert"/></svg><span><b>Trade-off</b> — one host, one failure domain. Scaling the web tier is vertical, and a restart is a brief outage.</span></div>
+            <div class="terminal">
+              <div class="term-head"><span>server-vm · root</span><span class="term-dots"><i></i><i></i><i></i></span></div>
+<pre><span class="p">$</span> sudo ./deploy/vm/install.sh
+<span class="p">$</span> sudo ./deploy/client/install-agent.sh 192.168.56.20 kestrel-client
+<span class="p">$</span> make smoke BASE=http://192.168.56.20</pre>
+            </div>
+            <div class="stage-foot"><span><b>~2 min</b> installer (warm)</span><span>Best for <span class="dotsep">·</span> single-box demo</span></div>
+          </article>
+
+          <article class="stage-card card tone-brand reveal" style="--d:.17s">
+            <div class="stage-head">
+              <div class="stage-id"><span class="stage-pill">STAGE 2</span><span class="stage-sub">server VM · Docker Compose</span></div>
+              <span class="stage-icon"><svg class="ic"><use href="#i-layers"/></svg></span>
+            </div>
+            <div class="stage-title-row"><h3>Containers</h3><span class="tag brand">Repeatable demo</span></div>
+            <div class="stage-topo k8s-topo">
+              <div class="topo-row">
+                <div class="topo-box"><strong>nginx:1.27</strong><span>:8080 → :80</span></div>
+                <span class="topo-arrow"><svg class="ic"><use href="#i-arrow-right"/></svg></span>
+                <div class="topo-box hot"><strong>dashboard :8000</strong><span>kestrel 1.0.0 · 2 workers</span></div>
+                <span class="topo-arrow"><svg class="ic"><use href="#i-arrow-right"/></svg></span>
+                <div class="topo-box"><strong>postgres:16</strong><span>kestrel-pg volume</span></div>
+                <span class="topo-arrow"><svg class="ic"><use href="#i-arrow-right"/></svg></span>
+                <div class="topo-box"><strong>redis:7</strong><span>optional cache</span></div>
+              </div>
+              <div class="topo-note">optional profile <b>wazuh</b>: wazuh.indexer :9200 + wazuh.manager :1514/:1515/:55000</div>
+            </div>
+            <ul class="check-list">
+              <li><svg class="ic"><use href="#i-check"/></svg><span><strong>Core stack:</strong> Nginx → dashboard → PostgreSQL 16 + Redis 7, with healthchecks, named volumes and one bridge network.</span></li>
+              <li><svg class="ic"><use href="#i-check"/></svg><span><strong>Optional profiles:</strong> <code class="inline">wazuh</code> (indexer + manager), <code class="inline">wazuh-ui</code> (native dashboard), <code class="inline">demo</code> (synthetic producer).</span></li>
+              <li><svg class="ic"><use href="#i-check"/></svg><span><strong>Hardened app container:</strong> non-root, read-only root filesystem, dropped capabilities, no-new-privileges and a 64 MiB <code class="inline">/tmp</code> tmpfs.</span></li>
+              <li><svg class="ic"><use href="#i-check"/></svg><span>Secrets live in <code class="inline">.env</code> (mode 600, git-ignored); <code class="inline">make up-wazuh-ui</code> adds the native Wazuh dashboard on <code class="inline">:5601</code>.</span></li>
+            </ul>
+            <div class="stage-tradeoff"><svg class="ic"><use href="#i-alert"/></svg><span><b>Trade-off</b> — the same 6 GB single host and failure domain as stage 1, in exchange for a repeatable, resettable stack.</span></div>
+            <div class="terminal">
+              <div class="term-head"><span>workstation · repository root</span><span class="term-dots"><i></i><i></i><i></i></span></div>
+<pre><span class="p">$</span> make bootstrap &amp;&amp; make up      <span class="cm"># core stack on :8080</span>
+<span class="p">$</span> make creds                     <span class="cm"># logins + ingest key</span>
+<span class="p">$</span> make up-wazuh                  <span class="cm"># optional Wazuh tier</span></pre>
+            </div>
+            <div class="stage-foot"><span><b>~40 s</b> build + <b>10 s</b> start</span><span>Best for <span class="dotsep">·</span> repeatable demo</span></div>
+          </article>
+        </div>
+      </div>
+      <template class="slide-notes">
+        <p><strong>Stage 1 and Stage 2 (≈1.5 min).</strong> Stage 1 is the native baseline: the installer creates a system service account, Python virtualenv, PostgreSQL database, systemd unit and Nginx site. Wazuh is installed from official packages on the same host.</p>
+        <ul>
+          <li><strong>Compose quick start:</strong> <code class="inline">make bootstrap</code> generates unique secrets into <code class="inline">.env</code> (mode 600, git-ignored, refuses to overwrite); <code class="inline">make up</code> starts Nginx, dashboard, PostgreSQL and Redis; <code class="inline">make creds</code> prints the demo logins and ingest key.</li>
+          <li><strong>Wazuh tier:</strong> <code class="inline">make certs</code> runs the official certificate generator, <code class="inline">make up-wazuh</code> adds the indexer and manager, <code class="inline">make up-wazuh-ui</code> adds the optional native dashboard on :5601.</li>
+          <li><strong>Hardening:</strong> the dashboard container is read-only, non-root, drops all capabilities. Healthchecks gate startup order via <code class="inline">depends_on: condition: service_healthy</code>.</li>
+          <li><strong>Trade-off:</strong> Compose is repeatable and easy to reset, but both stages share the 6 GB server VM’s resources and failure domain.</li>
+        </ul>
+      </template>
+    </section>
+
+    <!-- ============================== SLIDE 11: KUBERNETES + HYBRID ============================== -->
+    <section class="slide" data-section="Stages 3 & 4" data-title="Elastic where it matters. Local where it counts." data-summary="Kubernetes standalone and hybrid overlays, plus why replicas work without sticky sessions.">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="eyebrow violet reveal"><span class="num">05</span><span class="rule"></span><span class="label">Stages 3 &amp; 4 · Kubernetes and hybrid</span></div>
+          <h2 class="slide-title reveal" style="--d:.05s">Elastic where it matters. <em>Local where it counts.</em></h2>
+          <p class="lede reveal" style="--d:.09s">Kustomize overlays for minikube: two replicas minimum, HPA to four, a PodDisruptionBudget, and no sticky sessions.</p>
+        </div>
+
+        <div class="stage-grid k8s-grid">
+          <article class="stage-card card tone-blue reveal" style="--d:.12s">
+            <div class="stage-head">
+              <div class="stage-id"><span class="stage-pill">STAGE 3</span><span class="stage-sub">minikube · everything in-cluster</span></div>
+              <span class="stage-icon"><svg class="ic"><use href="#i-network"/></svg></span>
+            </div>
+            <div class="stage-title-row"><h3>Kubernetes standalone</h3><span class="tag low">Portability proof</span></div>
+            <div class="stage-topo k8s-topo">
+              <div class="topo-row">
+                <div class="topo-box"><strong>Ingress / NodePort :30080</strong><span>kestrel.local · ingress-nginx</span></div>
+                <span class="topo-arrow"><svg class="ic"><use href="#i-arrow-right"/></svg></span>
+                <div class="topo-box hot"><strong>dashboard ×2</strong><span>HPA 2→4 · PDB minAvailable 1</span></div>
+              </div>
+              <div class="topo-row">
+                <div class="topo-box"><strong>PostgreSQL StatefulSet</strong><span>PVC · in-cluster triage store</span></div>
+                <div class="topo-box"><strong>Redis StatefulSet</strong><span>PVC · optional cache</span></div>
+              </div>
+            </div>
+            <ul class="check-list">
+              <li><svg class="ic"><use href="#i-check"/></svg><span><strong>Kustomize base + standalone overlay</strong> adds PostgreSQL and Redis StatefulSets with PVCs in the <code class="inline">kestrel</code> namespace.</span></li>
+              <li><svg class="ic"><use href="#i-check"/></svg><span><strong>Rolling update <code class="inline">maxUnavailable: 0</code></strong>, topology spread, restricted PSS and NetworkPolicy. Wazuh polling is disabled.</span></li>
+            </ul>
+            <div class="terminal">
+              <div class="term-head"><span>workstation · kubectl context minikube</span><span class="term-dots"><i></i><i></i><i></i></span></div>
+<pre><span class="p">$</span> make k8s-standalone
+<span class="p">$</span> kubectl -n kestrel get pods,svc,hpa,pdb</pre>
+            </div>
+            <div class="stage-foot"><span><b>~2 min</b> build + <b>~60 s</b> rollout</span><span>Best for <span class="dotsep">·</span> portability proof</span></div>
+          </article>
+
+          <article class="stage-card card tone-violet reveal" style="--d:.17s">
+            <div class="stage-head">
+              <div class="stage-id"><span class="stage-pill">STAGE 4</span><span class="stage-sub">minikube app · VM data tier</span></div>
+              <span class="stage-icon"><svg class="ic"><use href="#i-link"/></svg></span>
+            </div>
+            <div class="stage-title-row"><h3>Hybrid</h3><span class="tag violet">Target architecture</span></div>
+            <div class="stage-topo k8s-topo">
+              <div class="topo-row">
+                <div class="topo-box"><strong>Ingress / NodePort :30080</strong><span>same base manifests</span></div>
+                <span class="topo-arrow"><svg class="ic"><use href="#i-arrow-right"/></svg></span>
+                <div class="topo-box hot"><strong>dashboard ×2 in minikube</strong><span>HPA 2→4 · no sticky sessions</span></div>
+                <span class="topo-arrow" style="color:var(--accent)"><svg class="ic"><use href="#i-arrow-right"/></svg></span>
+                <div class="topo-box dashed"><strong>VM data tier</strong><span>host.minikube.internal</span></div>
+              </div>
+              <div class="topo-row">
+                <div class="topo-box"><strong>PostgreSQL :5432</strong><span>triage store on VM</span></div>
+                <div class="topo-box"><strong>Redis :6379</strong><span>optional cache on VM</span></div>
+                <div class="topo-box"><strong>Wazuh :9200</strong><span>manager + indexer on VM</span></div>
+              </div>
+            </div>
+            <ul class="check-list">
+              <li><svg class="ic"><use href="#i-check"/></svg><span><strong>Same image loaded into minikube.</strong> Pods reach PostgreSQL, Redis and the indexer through <code class="inline">host.minikube.internal</code>; start the VM tier first.</span></li>
+              <li><svg class="ic"><use href="#i-check"/></svg><span><strong>Data locality and a smaller cluster</strong>, at the cost of shared fate with the VM data tier — the documented trade-off for the target architecture.</span></li>
+            </ul>
+            <div class="terminal">
+              <div class="term-head"><span>workstation · VM tier already running</span><span class="term-dots"><i></i><i></i><i></i></span></div>
+<pre><span class="p">$</span> make k8s-up
+<span class="p">$</span> kubectl -n kestrel get pods,hpa,pdb -o wide</pre>
+            </div>
+            <div class="stage-foot"><span><b>~2 min</b> build + <b>~60 s</b> rollout</span><span>Best for <span class="dotsep">·</span> target architecture</span></div>
+          </article>
+        </div>
+
+        <div class="why-band card reveal" style="--d:.23s">
+          <div class="why-item">
+            <svg class="ic"><use href="#i-key"/></svg>
+            <div><strong>Stateless sessions</strong><span>Signed JWT cookie; any replica can serve any request — no sticky sessions.</span></div>
+          </div>
+          <div class="why-item">
+            <svg class="ic"><use href="#i-database"/></svg>
+            <div><strong>Shared state</strong><span>Detection and triage state live in PostgreSQL; Redis stays optional.</span></div>
+          </div>
+          <div class="why-item">
+            <svg class="ic"><use href="#i-shield"/></svg>
+            <div><strong>One poller</strong><span><code class="inline">pg_try_advisory_lock</code> + unique <code class="inline">wazuh_doc_id</code> make polling and seeding safe.</span></div>
+          </div>
+          <div class="why-stat">
+            <strong>4 / 4 Ready</strong>
+            <span>in ~12 s after a manual scale to four; the HPA then returned to two (steady 3% / 70% CPU).</span>
+          </div>
+        </div>
+      </div>
+      <template class="slide-notes">
+        <p><strong>Kubernetes and hybrid (≈1.5 min).</strong> Both overlays share the same Kustomize base and the same image. The standalone overlay adds in-cluster PostgreSQL and Redis StatefulSets and disables Wazuh polling, so the demo relies on synthetic ingestion and the seed. The hybrid overlay keeps the data tier and Wazuh on the VM and reaches it through <code class="inline">host.minikube.internal</code>.</p>
+        <ul>
+          <li><strong>Why two replicas are safe:</strong> sessions are stateless signed tokens, so there is no affinity; detection and triage state is in PostgreSQL; <code class="inline">pg_try_advisory_lock</code> plus a unique <code class="inline">wazuh_doc_id</code> make polling and seeding idempotent.</li>
+          <li><strong>Availability controls:</strong> startup/readiness/liveness probes, rolling update with <code class="inline">maxUnavailable: 0</code>, topology spread, PDB <code class="inline">minAvailable: 1</code>, NetworkPolicy and restricted Pod Security.</li>
+          <li><strong>Live demo if time:</strong> <code class="inline">kubectl -n kestrel get pods,hpa,pdb</code>, then scale to four and show 4/4 Ready in about 12 s before the HPA returns to two.</li>
+          <li><strong>Hybrid trade-off:</strong> the VM data tier is shared fate — losing it takes down both stages. That is the price for data locality and a smaller cluster.</li>
+        </ul>
+      </template>
+    </section>
+
+    <!-- ============================== SLIDE 12: MEASUREMENTS ============================== -->
+    <section class="slide" data-section="Evidence" data-title="Small footprint. Fast pages. Measured honestly." data-summary="Latency, memory, ingest throughput, Kubernetes scaling and the workstation caveat.">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="eyebrow reveal"><span class="num">06</span><span class="rule"></span><span class="label">Evidence &amp; measurements</span></div>
+          <h2 class="slide-title reveal" style="--d:.05s">Small footprint. Fast pages. <em>Measured honestly.</em></h2>
+          <p class="lede reveal" style="--d:.09s">Stage 2 Compose stack with seeded data, warm loopback through Nginx, sequential requests — reproducible with <code class="inline">make measure</code>.</p>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi-card card reveal" style="--d:.11s">
+            <div class="kpi-label"><span>Health check</span><em>process only</em></div>
+            <div class="kpi-value">2.5 <small>ms</small></div>
+            <div class="kpi-sub">mean <code class="inline">GET /healthz</code> · 20 samples</div>
+          </div>
+          <div class="kpi-card card reveal" style="--d:.14s">
+            <div class="kpi-label"><span>Overview page</span><em>SSR + SQL</em></div>
+            <div class="kpi-value">12.8 <small>ms</small></div>
+            <div class="kpi-sub">mean <code class="inline">GET /</code> · queue 12.4 ms</div>
+          </div>
+          <div class="kpi-card card reveal" style="--d:.17s">
+            <div class="kpi-label"><span>Core footprint</span><em>idle</em></div>
+            <div class="kpi-value">~138 <small>MiB</small></div>
+            <div class="kpi-sub">four containers · ~1.2% host CPU</div>
+          </div>
+          <div class="kpi-card card reveal" style="--d:.2s">
+            <div class="kpi-label"><span>Ingest run</span><em>10 seconds</em></div>
+            <div class="kpi-value">139 <small>/ 0 errors</small></div>
+            <div class="kpi-sub">13.8 events/s · sequential producer</div>
+          </div>
+        </div>
+
+        <div class="measure-grid">
+          <div class="measure-panel card reveal" style="--d:.16s">
+            <div class="panel-head"><h3>HTTP latency</h3><span>mean · ms<br>warm loopback via Nginx</span></div>
+            <div class="lat">
+              <div class="lat-row fast"><span class="lat-name">/healthz</span><div class="lat-track"><div class="lat-fill" style="--v:2.5"></div></div><span class="lat-val">2.5 ms</span></div>
+              <div class="lat-row fast"><span class="lat-name">/login</span><div class="lat-track"><div class="lat-fill" style="--v:4.2"></div></div><span class="lat-val">4.2 ms</span></div>
+              <div class="lat-row"><span class="lat-name">/alerts</span><div class="lat-track"><div class="lat-fill" style="--v:12.4"></div></div><span class="lat-val">12.4 ms</span></div>
+              <div class="lat-row"><span class="lat-name">/</span><div class="lat-track"><div class="lat-fill" style="--v:12.8"></div></div><span class="lat-val">12.8 ms</span></div>
+              <div class="lat-row"><span class="lat-name">/api/v1/alerts</span><div class="lat-track"><div class="lat-fill" style="--v:12.8"></div></div><span class="lat-val">12.8 ms</span></div>
+            </div>
+            <div class="lat-axis"><span></span><div class="ticks"><span>0</span><span>5</span><span>10</span><span>15 ms</span></div><span></span></div>
+          </div>
+
+          <div class="measure-panel card reveal" style="--d:.2s">
+            <div class="panel-head"><h3>Compose footprint</h3><span>idle · docker stats<br>share of core total</span></div>
+            <div class="fp-total"><strong>~138 MiB</strong><span>core total · ~1.2% CPU</span></div>
+            <div class="fp-bar" aria-hidden="true">
+              <i style="width:60.2%;background:linear-gradient(90deg,#128a84,#2fd6bd)"></i>
+              <i style="width:24.2%;background:#3b82f6"></i>
+              <i style="width:9.8%;background:#f3b45f"></i>
+              <i style="width:5.8%;background:#647892"></i>
+            </div>
+            <div class="fp-legend">
+              <div class="fp-row"><span class="sw" style="background:#2fd6bd"></span><span class="nm">kestrel-dashboard</span><b>83.2 MiB</b></div>
+              <div class="fp-row"><span class="sw" style="background:#3b82f6"></span><span class="nm">kestrel-postgres</span><b>33.4 MiB</b></div>
+              <div class="fp-row"><span class="sw" style="background:#f3b45f"></span><span class="nm">kestrel-nginx</span><b>13.5 MiB</b></div>
+              <div class="fp-row"><span class="sw" style="background:#647892"></span><span class="nm">kestrel-redis</span><b>7.9 MiB</b></div>
+              <div class="fp-row fp-row-extra"><span class="sw" style="background:rgba(243,180,95,.7)"></span><span class="nm">Wazuh tier<em>optional</em></span><b>≈1.6 GB</b></div>
+            </div>
+            <div class="fp-note">Image <b>213 MB</b> (Python 3.12-slim + pinned wheels). Optional Wazuh breakdown: indexer ~1.0 GiB, manager ~0.4–0.5 GiB, UI ~180 MiB.</div>
+          </div>
+
+          <div class="measure-panel card reveal" style="--d:.24s">
+            <div class="panel-head"><h3>Ingest &amp; Kubernetes</h3><span>observed · minikube<br>2 vCPU / 3 GB</span></div>
+            <div class="ops-mini">
+              <div class="ops-stat">
+                <svg class="ic"><use href="#i-activity"/></svg>
+                <div><strong>13.8 <small>events/s</small></strong><p>10 s sequential producer: <b>139 accepted, 0 errors, 43 alerts</b> raised under the full detection path.</p></div>
+              </div>
+              <div class="ops-stat">
+                <svg class="ic"><use href="#i-scale"/></svg>
+                <div><strong>3% / 70% <small>HPA CPU</small></strong><p>min 2, max 4, target 70%. Each idle pod uses <b>~70–84 MiB RSS</b> and 38–55m CPU.</p></div>
+              </div>
+              <div class="ops-stat">
+                <svg class="ic"><use href="#i-refresh"/></svg>
+                <div><strong>~12 s <small>to 4/4 Ready</small></strong><p>Manual <code class="inline">--replicas=4</code> reached 4/4 Ready, then the HPA returned to two; 2/2 pods healthy on rollout.</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="caveat-bar card reveal" style="--d:.28s">
+          <svg class="ic"><use href="#i-alert"/></svg>
+          <p><strong>Read the caveat:</strong> measured on the build workstation (i5-12600HX, 27 GiB RAM), not the 6 GB VM — 15–20 samples per endpoint, sequential requests, no concurrent load, no p95/p99 and no soak test.</p>
+          <span class="cav-right">reproduce · make measure</span>
+        </div>
+      </div>
+      <template class="slide-notes">
+        <p><strong>Measurements (≈1 min).</strong> “The numbers prove the service is lightweight and the method is reproducible; they come from the build workstation, not the 6 GB VM, so treat them as relative.”</p>
+        <ul>
+          <li><strong>Latency:</strong> <code class="inline">/healthz</code> 2.5 ms, overview 12.8 ms, queue 12.4 ms, JSON alerts 12.8 ms — well inside a 100 ms interaction budget. There is no indexer round-trip on these paths because Wazuh data is materialised locally.</li>
+          <li><strong>Footprint:</strong> core stack ~138 MiB RAM and ~1.2% CPU; image 213 MB. The optional Wazuh tier needs about 1.6 GB, which is why the VM is sized at 6 GB.</li>
+          <li><strong>Ingest and scaling:</strong> 139 events, 0 errors in 10 s (13.8 events/s with a sequential producer; 600/min per key and Nginx 10 r/s are deliberate abuse controls). HPA stays at 3% of a 70% target; scaling to four pods reached 4/4 Ready in ~12 s.</li>
+          <li><strong>Honest limits:</strong> no p95/p99, no concurrent producers, no soak test, no indexer polling benchmark under large volumes, and in-memory rate limits change with replica count.</li>
+        </ul>
+      </template>
+    </section>
+
+    <!-- ============================== SLIDE 13: QUALITY & OPS ============================== -->
+    <section class="slide" data-section="Quality &amp; operations" data-title="Tested, observable, built to degrade gracefully." data-summary="Quality gates, failure-mode behaviour and the day-2 operating model.">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="eyebrow reveal"><span class="num">07</span><span class="rule"></span><span class="label">Quality &amp; operations</span></div>
+          <h2 class="slide-title reveal" style="--d:.05s">Tested, observable, <em>built to degrade gracefully.</em></h2>
+          <p class="lede reveal" style="--d:.09s">The service was built to be verified automatically and to fail in predictable, documented ways — not to look good only on the happy path.</p>
+        </div>
+
+        <div class="ops-grid">
+          <article class="ops-card card reveal" style="--d:.12s">
+            <div class="ops-head">
+              <span class="sec-icon"><svg class="ic"><use href="#i-check"/></svg></span>
+              <h3>Quality gates</h3>
+              <span class="ops-kicker">every change</span>
+            </div>
+            <div class="gate-list">
+              <div class="gate brand">
+                <svg class="ic"><use href="#i-check"/></svg>
+                <div><strong><b>16</b> pytest cases</strong><span>API 4 · auth 3 · detection 6 · UI 3, plus <code class="inline">ruff check</code> clean across app, tests and scripts.</span></div>
+              </div>
+              <div class="gate">
+                <svg class="ic"><use href="#i-check"/></svg>
+                <div><strong><b>16</b>-check smoke suite</strong><span><code class="inline">make smoke</code> exercises the live HTTP surface end to end: auth, ingest, detection, triage, API and audit.</span></div>
+              </div>
+              <div class="gate blue">
+                <svg class="ic"><use href="#i-check"/></svg>
+                <div><strong>Three CI jobs on every push</strong><span><code class="inline">test</code> (lint + pytest), <code class="inline">image</code> (build + boot smoke) and <code class="inline">manifests</code> (Compose config + both Kustomize overlays).</span></div>
+              </div>
+              <div class="gate amber">
+                <svg class="ic"><use href="#i-check"/></svg>
+                <div><strong>Reproducible evidence</strong><span><code class="inline">make demo</code>, <code class="inline">make measure</code> and <code class="inline">make backup</code> regenerate traffic, numbers and dumps on demand.</span></div>
+              </div>
+              <div class="gate">
+                <svg class="ic"><use href="#i-check"/></svg>
+                <div><strong>Synthetic and offline-safe</strong><span>Events use only RFC 5737 / RFC 3849 ranges; templates, CSS and JS are bundled locally — no CDN, no external fonts.</span></div>
+              </div>
+            </div>
+            <div class="gate-strip"><span><b>ruff ✓</b></span><span class="sep">·</span><span><b>pytest 16 ✓</b></span><span class="sep">·</span><span><b>image boot ✓</b></span><span class="sep">·</span><span><b>manifests ✓</b></span></div>
+          </article>
+
+          <article class="ops-card card reveal" style="--d:.16s">
+            <div class="ops-head">
+              <span class="sec-icon amber"><svg class="ic"><use href="#i-alert"/></svg></span>
+              <h3>Failure modes</h3>
+              <span class="ops-kicker">documented behaviour</span>
+            </div>
+            <div class="fail-list">
+              <div class="fail-row"><strong>Indexer down</strong><span>Dashboard serves <b>local alerts</b>; the poll logs a warning and retries in 45 s.</span></div>
+              <div class="fail-row"><strong>PostgreSQL down</strong><span>Readiness fails — <code class="inline">/readyz</code> returns <b>503</b>; pods leave the Service.</span></div>
+              <div class="fail-row"><strong>Redis down</strong><span>Cache calls <b>fail open</b>; the app continues, uncached.</span></div>
+              <div class="fail-row"><strong>One replica dies</strong><span>The Service routes to the other; the <b>PDB</b> keeps one available during drains.</span></div>
+              <div class="fail-row"><strong>Two replicas boot</strong><span><code class="inline">pg_try_advisory_lock</code> serialises schema creation and seeding.</span></div>
+              <div class="fail-row"><strong>Duplicate Wazuh doc</strong><span>Unique <code class="inline">wazuh_doc_id</code> rejects the insert — retries stay idempotent.</span></div>
+            </div>
+          </article>
+
+          <article class="ops-card card reveal" style="--d:.2s">
+            <div class="ops-head">
+              <span class="sec-icon blue"><svg class="ic"><use href="#i-eye"/></svg></span>
+              <h3>Observability &amp; lifecycle</h3>
+              <span class="ops-kicker">day-2 operations</span>
+            </div>
+            <div class="gate-list">
+              <div class="gate brand">
+                <svg class="ic"><use href="#i-activity"/></svg>
+                <div><strong>Probes and metrics</strong><span><code class="inline">/healthz</code> is process-only, <code class="inline">/readyz</code> checks the database, and Prometheus <code class="inline">/metrics</code> is restricted to private ranges by Nginx.</span></div>
+              </div>
+              <div class="gate blue">
+                <svg class="ic"><use href="#i-refresh"/></svg>
+                <div><strong>Safe rollouts and scaling</strong><span>Startup, readiness and liveness probes; rolling update <code class="inline">maxUnavailable: 0</code>; PDB <code class="inline">minAvailable: 1</code>; HPA 2 → 4 at 70% target.</span></div>
+              </div>
+              <div class="gate amber">
+                <svg class="ic"><use href="#i-lock"/></svg>
+                <div><strong>Secrets and data lifecycle</strong><span><code class="inline">make bootstrap</code> generates secrets once and refuses to overwrite; <code class="inline">make backup</code> runs <code class="inline">pg_dump</code> into git-ignored <code class="inline">backups/</code>.</span></div>
+              </div>
+              <div class="gate">
+                <svg class="ic"><use href="#i-book"/></svg>
+                <div><strong>Runbooks in the repo</strong><span>Demo script, recovery moves, Wazuh tier guide, Kubernetes overlays and security checklist live beside the code.</span></div>
+              </div>
+              <div class="gate amber">
+                <svg class="ic"><use href="#i-terminal"/></svg>
+                <div><strong>Documented recovery moves</strong><span>Login failures, missing alerts, an empty Wazuh page and unready pods each have a first response written down.</span></div>
+              </div>
+            </div>
+            <div class="gate-strip"><span><b>/healthz</b></span><span class="sep">·</span><span><b>/readyz</b></span><span class="sep">·</span><span><b>/metrics</b></span><span class="sep">·</span><span><b>make backup</b></span></div>
+          </article>
+        </div>
+      </div>
+      <template class="slide-notes">
+        <p><strong>Quality and operations (≈45 s).</strong> Nothing here is aspirational — every gate runs in CI or as a make target, and every failure mode is written down in <code class="inline">docs/01-architecture.md</code>.</p>
+        <ul>
+          <li><strong>Quality:</strong> 16 pytest cases (API 4, auth 3, detection 6, UI 3), ruff clean, a 16-check live HTTP smoke suite, and three CI jobs: test, image build + boot smoke, and manifest validation for Compose and both Kustomize overlays.</li>
+          <li><strong>Failure modes:</strong> the indexer being down does not take the dashboard down — it keeps serving local alerts and retries every 45 s; a database outage fails readiness with 503 so pods leave the Service; Redis failures fail open.</li>
+          <li><strong>Day 2:</strong> probes, Prometheus metrics on private ranges, zero-downtime rolling updates with a PDB, HPA 2→4, and backups via <code class="inline">pg_dump</code>.</li>
+        </ul>
+      </template>
+    </section>
+
+    <!-- ============================== SLIDE 14: TRADE-OFFS & ROADMAP ============================== -->
+    <section class="slide" data-section="Trade-offs &amp; roadmap" data-title="What we chose, what we'd fix next." data-summary="Deliberate trade-offs, known limitations and the production hardening path.">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="eyebrow amber reveal"><span class="num">08</span><span class="rule"></span><span class="label">Trade-offs &amp; roadmap</span></div>
+          <h2 class="slide-title reveal" style="--d:.05s">What we chose. <em>What we’d fix next.</em></h2>
+          <p class="lede reveal" style="--d:.09s">Every design decision buys something and costs something. Naming both is part of the engineering — the roadmap follows from the costs.</p>
+        </div>
+
+        <div class="next-grid">
+          <article class="next-card card tone-amber reveal" style="--d:.12s">
+            <div class="next-head">
+              <span class="sec-icon amber"><svg class="ic"><use href="#i-scale"/></svg></span>
+              <h3>Trade-offs we chose</h3>
+              <span class="next-num">01</span>
+            </div>
+            <div class="next-list">
+              <div class="next-item"><span class="next-mark"><svg class="ic"><use href="#i-check"/></svg></span><div><strong>Poll, never write</strong><span>Keeps the Wazuh boundary read-only and dedupe explicit; freshness is bounded by the 45 s interval.</span></div></div>
+              <div class="next-item"><span class="next-mark"><svg class="ic"><use href="#i-check"/></svg></span><div><strong>Materialise alerts in PostgreSQL</strong><span>Triage state, notes, joins and audit stay relational and fast — at the cost of one more store.</span></div></div>
+              <div class="next-item"><span class="next-mark"><svg class="ic"><use href="#i-check"/></svg></span><div><strong>Two detection sources</strong><span>The service is demonstrable without Wazuh and deterministic to replay, but rules exist in two dialects.</span></div></div>
+              <div class="next-item"><span class="next-mark"><svg class="ic"><use href="#i-check"/></svg></span><div><strong>Stateless JWT sessions</strong><span>Any replica serves any request with no sticky sessions — but there is no server-side revocation list.</span></div></div>
+              <div class="next-item"><span class="next-mark"><svg class="ic"><use href="#i-check"/></svg></span><div><strong>Hybrid keeps data on the VM</strong><span>Data locality and a smaller cluster, but the VM data tier is shared fate for stages 2 and 4.</span></div></div>
+              <div class="next-item"><span class="next-mark"><svg class="ic"><use href="#i-check"/></svg></span><div><strong>One process per pod</strong><span>Kubernetes is the scaling unit; the VM unit uses two uvicorn workers to avoid memory oversubscription on 6 GB.</span></div></div>
+            </div>
+          </article>
+
+          <article class="next-card card tone-blue reveal" style="--d:.16s">
+            <div class="next-head">
+              <span class="sec-icon blue"><svg class="ic"><use href="#i-alert"/></svg></span>
+              <h3>Known limitations</h3>
+              <span class="next-num">02</span>
+            </div>
+            <div class="next-list">
+              <div class="next-item"><span class="next-mark"><svg class="ic"><use href="#i-alert"/></svg></span><div><strong>Lab uses HTTP on a host-only network</strong><span>HSTS and <code class="inline">Secure</code> cookies switch on with <code class="inline">KESTREL_PUBLIC_ORIGIN=https://…</code>; nothing else changes.</span></div></div>
+              <div class="next-item"><span class="next-mark"><svg class="ic"><use href="#i-alert"/></svg></span><div><strong>Rate limits are per replica, in memory</strong><span>They reset on restart and their effective limit changes as the HPA adds pods.</span></div></div>
+              <div class="next-item"><span class="next-mark"><svg class="ic"><use href="#i-alert"/></svg></span><div><strong>No MFA, reset flow or token revocation</strong><span>A stolen JWT stays valid until its 8 h expiry unless the signing secret is rotated.</span></div></div>
+              <div class="next-item"><span class="next-mark"><svg class="ic"><use href="#i-alert"/></svg></span><div><strong>Schema created at boot, single-node Wazuh</strong><span>No versioned migrations or indexer HA; demo Wazuh password must be rotated with <code class="inline">make rotate-wazuh</code>.</span></div></div>
+              <div class="next-item"><span class="next-mark"><svg class="ic"><use href="#i-alert"/></svg></span><div><strong>Measurements stop at sequential load</strong><span>No p95/p99, soak test, concurrent producers or indexer-polling benchmark under volume.</span></div></div>
+              <div class="next-item"><span class="next-mark"><svg class="ic"><use href="#i-alert"/></svg></span><div><strong>No browser E2E suite in CI</strong><span>Screenshots were captured manually; 16 pytest cases and the smoke suite cover the API and server-rendered UI.</span></div></div>
+            </div>
+          </article>
+
+          <article class="next-card card tone-brand reveal" style="--d:.2s">
+            <div class="next-head">
+              <span class="sec-icon"><svg class="ic"><use href="#i-zap"/></svg></span>
+              <h3>Next, before production</h3>
+              <span class="next-num">03</span>
+            </div>
+            <div class="next-list">
+              <div class="next-item"><span class="next-mark"><svg class="ic"><use href="#i-shield"/></svg></span><div><strong>TLS everywhere, least-privilege roles</strong><span>HSTS, Secure cookies, a dedicated read-only indexer role and a least-privilege database role.</span></div></div>
+              <div class="next-item"><span class="next-mark"><svg class="ic"><use href="#i-refresh"/></svg></span><div><strong>Redis-backed limits and sessions</strong><span>Cluster-wide rate limiting, refresh tokens and a revocation path, plus Alembic migrations.</span></div></div>
+              <div class="next-item"><span class="next-mark"><svg class="ic"><use href="#i-lock"/></svg></span><div><strong>Identity and secrets hardening</strong><span>MFA for admins, password reset, external secret manager, dependency and image scanning with pinned digests.</span></div></div>
+              <div class="next-item"><span class="next-mark"><svg class="ic"><use href="#i-scale"/></svg></span><div><strong>Scale-out Wazuh and load evidence</strong><span>Indexer HA with snapshots, soak and concurrent-load tests, and a browser E2E suite in CI.</span></div></div>
+              <div class="next-item"><span class="next-mark"><svg class="ic"><use href="#i-zap"/></svg></span><div><strong>Product roadmap</strong><span>Sigma rule import, OIDC/SSO, case management, playbook automation, OpenTelemetry traces and real alert notifications.</span></div></div>
+              <div class="next-item"><span class="next-mark"><svg class="ic"><use href="#i-shield"/></svg></span><div><strong>Review before exposure</strong><span>Penetration test and tenant-isolation query review; dependency and image scanning with pinned digests in CI.</span></div></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="closing-bar card reveal" style="--d:.26s">
+          <svg class="ic"><use href="#i-quote"/></svg>
+          <blockquote>One codebase, one image, four operational models — <span>only the infrastructure around it changes.</span></blockquote>
+          <div class="cb-chips"><span>v1.0.0</span><span>MIT license</span><span>synthetic data only</span></div>
+        </div>
+      </div>
+      <template class="slide-notes">
+        <p><strong>Trade-offs and roadmap (≈45 s).</strong> Do not hide the edges. Each trade-off is deliberate, and each limitation maps to a concrete next step.</p>
+        <ul>
+          <li><strong>Biggest trade-off to defend:</strong> polling the indexer instead of writing to it, and materialising alerts in PostgreSQL. It keeps the boundary read-only and triage relational, at the cost of up to 45 s staleness.</li>
+          <li><strong>Biggest limitation to admit:</strong> rate limits are in-memory per replica, there is no MFA or token revocation, and schema is created at boot rather than through migrations.</li>
+          <li><strong>If asked “what would you fix first for production?”:</strong> “TLS everywhere, Redis-backed rate limits and revocation, MFA, a read-only indexer role, and migrations. The architecture does not need a rewrite — the next step is shared-state security and a least-privilege indexer role.”</li>
+          <li>More Q&amp;A prep is in <code class="inline">docs/06-demo-script.md</code>, including why the Wazuh manager is mandatory even though the brief mentions indexer + dashboard.</li>
+        </ul>
+      </template>
+    </section>
+
+    <!-- ============================== SLIDE 15: CLOSING ============================== -->
+    <section class="slide slide-close" data-section="Close" data-title="Signal over noise." data-summary="Thank you, Q&amp;A, and how to try Kestrel in three commands.">
+      <div class="slide-inner">
+        <div class="close-grid">
+          <div>
+            <div class="eyebrow reveal"><span class="num">09</span><span class="rule"></span><span class="label">Thank you · Questions</span></div>
+            <h2 class="close-title reveal" style="--d:.05s">Signal<br><em>over noise.</em></h2>
+            <p class="close-lede reveal" style="--d:.11s">Kestrel turns endpoint telemetry into accountable triage decisions — and refuses to tie that service to a single way of running it.</p>
+            <ul class="close-points reveal" style="--d:.17s">
+              <li class="tone-brand">
+                <span class="cp-ic"><svg class="ic"><use href="#i-users"/></svg></span>
+                <div><strong>Ask us anything</strong><span>The Wazuh boundary, replica safety, tenant isolation, the hybrid trade-off — or the numbers.</span></div>
+              </li>
+              <li class="tone-brand">
+                <span class="cp-ic"><svg class="ic"><use href="#i-terminal"/></svg></span>
+                <div><strong>Try it in three commands</strong><span><code class="inline">make bootstrap</code> → <code class="inline">make up</code> → <code class="inline">make creds</code>, then open <code class="inline">localhost:8080</code>.</span></div>
+              </li>
+              <li class="tone-blue">
+                <span class="cp-ic"><svg class="ic"><use href="#i-book"/></svg></span>
+                <div><strong>Read the evidence</strong><span>Architecture, security model, measurements and demo script in <code class="inline">docs/</code> — every claim on these slides traces back there.</span></div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="close-visual reveal" style="--d:.14s">
+            <div class="close-orbit co-a"></div>
+            <div class="close-orbit co-b"></div>
+            <div class="close-logo-card">
+              <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-logo"/></svg>
+              <div class="close-word">KESTREL</div>
+              <div class="close-sub">SOC OPERATIONS</div>
+              <div class="close-divider"></div>
+              <div class="close-tag">Signal over noise</div>
+            </div>
+            <div class="close-next">
+              <div class="cn-top"><span class="live-dot"></span> One service · four ways</div>
+              <p><b>Native VM</b> → <b>Docker Compose</b> → <b>Kubernetes standalone</b> → <b>Hybrid</b>. Same image, same code, same analyst workflow.</p>
+              <div class="cn-chips"><span>FastAPI</span><span>PostgreSQL 16</span><span>Redis 7</span><span>Wazuh 4.14.4</span><span>minikube</span><span>MIT</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="close-foot reveal" style="--d:.24s">
+          <div><b>CET322 · Cloud Computing</b> One Service, Four Ways — Kestrel SOC project</div>
+          <span class="mono">v1.0.0 · MIT · synthetic data only · offline-first</span>
+        </div>
+      </div>
+      <template class="slide-notes">
+        <p><strong>Close (≈30 s).</strong> Pause on the logo, then deliver the closing line:</p>
+        <blockquote>“One codebase, one image, four operational models. The architecture changes; the code does not. Kestrel turns endpoint telemetry into accountable decisions — signal over noise.”</blockquote>
+        <ul>
+          <li>Invite questions. Likely ones and short answers are rehearsed: why a manager if the brief lists only indexer + dashboard; why not query the indexer directly in the UI; what happens if two pods poll at once; how tenant isolation is enforced; is the data real (no — RFC 5737/3849 ranges, synthetic); where secrets live (generated locally, git-ignored, hashed).</li>
+          <li>If someone wants to see it: <code class="inline">make bootstrap &amp;&amp; make up</code>, then <code class="inline">make creds</code> and open <code class="inline">http://localhost:8080</code>.</li>
+          <li>If time is short, point to <code class="inline">docs/</code> and <code class="inline">presentation/README.md</code> for the controls of this deck (arrow keys, O, S, F, Esc).</li>
+        </ul>
+      </template>
+    </section>
+
+    <!-- chrome: bottom -->
+    <footer class="chrome chrome-bottom">
+      <div class="chrome-meta">CET322 · One Service, Four Ways <span>·</span> Kestrel SOC v1.0.0</div>
+      <nav class="dots" id="dots" aria-label="Slide navigation"></nav>
+      <div class="chrome-nav">
+        <span class="counter" id="counter"><b>01</b> / 15</span>
+        <button class="nav-btn" id="btn-prev" type="button" aria-label="Previous slide"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+        <button class="nav-btn primary" id="btn-next" type="button" aria-label="Next slide"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+      </div>
+    </footer>
+    <div class="progress"><span id="progress-bar"></span></div>
+  </div><!-- /stage -->
+</div><!-- /viewport -->
+
+<!-- overlays -->
+<div class="overlay" id="overview" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="ov-heading">
+  <div class="overlay-panel">
+    <div class="ov-head">
+      <div><div class="ov-kicker">Slide overview</div><h2 id="ov-heading">Jump to a slide</h2></div>
+      <button class="overlay-close" type="button" data-close-overview>Close <kbd>Esc</kbd></button>
+    </div>
+    <div class="ov-grid" id="overview-grid"></div>
+    <div class="ov-foot">
+      <span><kbd>←</kbd><kbd>→</kbd> navigate &nbsp; <kbd>F</kbd> fullscreen &nbsp; <kbd>S</kbd> speaker notes</span>
+      <span><kbd>O</kbd> toggle overview &nbsp; <kbd>Home</kbd><kbd>End</kbd> first / last</span>
+    </div>
+  </div>
+</div>
+
+<aside class="notes-drawer" id="notes-drawer" aria-hidden="true" aria-label="Speaker notes">
+  <div class="notes-head">
+    <div class="nh-left"><span class="live-dot"></span> Speaker notes <b id="notes-title">—</b></div>
+    <div class="nh-right">
+      <span class="notes-timer" id="notes-timer" title="Elapsed time since the deck was opened">00:00</span>
+      <button class="overlay-close" type="button" id="btn-notes-close">Hide <kbd>S</kbd></button>
+    </div>
+  </div>
+  <div class="notes-body" id="notes-body"></div>
+</aside>
+
+<div class="overlay lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Screenshot zoom">
+  <button class="overlay-close" type="button" id="lightbox-close">Close <kbd>Esc</kbd></button>
+  <img id="lightbox-img" src="" alt="">
+  <div class="lightbox-cap" id="lightbox-cap"></div>
+</div>
+
+<script src="assets/deck.js"></script>
+</body>
+</html>
