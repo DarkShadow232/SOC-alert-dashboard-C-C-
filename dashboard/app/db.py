@@ -105,7 +105,8 @@ def init_db() -> None:
     with SessionLocal() as db:
         locked = False
         if engine.dialect.name == "postgresql":
-            # Serialise bootstrap seeding across replicas.
+            # Serialise demo seeding across replicas: two pods must not create
+            # the same synthetic timeline (and duplicate every alert).
             locked = bool(db.execute(text("SELECT pg_try_advisory_lock(623195710)")).scalar())
             if not locked:
                 log.info("bootstrap already in progress on another replica")

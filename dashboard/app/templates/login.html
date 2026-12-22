@@ -42,7 +42,8 @@
       </div>
 
       <p class="small faint" style="max-width:52ch">
-        Telemetry is collected from Wazuh agents deployed on the managed VMs.
+        Synthetic data only. The platform is confined to team-owned VMs and the
+        TEST-NET address ranges used by the demo generator.
       </p>
     </section>
 
@@ -89,6 +90,15 @@
           <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
           Sign in securely
         </button>
+
+        {% if demo_mode %}
+          <div class="demo-hint">
+            <strong class="muted">Demo workspace.</strong>
+            Administrator: <code>{{ admin_email }}</code>. The generated password is in
+            <code>.env</code> as <code>KESTREL_BOOTSTRAP_ADMIN_PASSWORD</code>;
+            run <code>make creds</code> to print it.
+          </div>
+        {% endif %}
 
         <p class="auth-foot">
           Protected by signed session cookies, PBKDF2 password hashing and tenant-scoped

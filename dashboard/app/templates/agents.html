@@ -20,7 +20,7 @@
   <article class="kpi">
     <div class="kpi-top"><span>Enrolled agents</span><span class="icon-wrap"><svg class="icon"><use href="#i-server"></use></svg></span></div>
     <div class="kpi-value">{{ agents|length }}</div>
-    <div class="kpi-sub">Registered with the Wazuh manager</div>
+    <div class="kpi-sub">One client VM in the hybrid design</div>
   </article>
   <article class="kpi">
     <div class="kpi-top"><span>Active now</span><span class="icon-wrap"><svg class="icon"><use href="#i-check"></use></svg></span></div>
@@ -109,12 +109,12 @@ sudo systemctl enable --now wazuh-agent</pre>
     <div class="card-body">
       <div class="kv">
         <div class="kv-row"><span class="k">Authentication</span><span class="v">/var/log/auth.log</span></div>
+        <div class="kv-row"><span class="k">Demo events</span><span class="v">/var/log/kestrel/demo.json</span></div>
         <div class="kv-row"><span class="k">Syscheck</span><span class="v">/etc, /usr/bin</span></div>
-        <div class="kv-row"><span class="k">Agent logs</span><span class="v">/var/ossec/logs/ossec.log</span></div>
       </div>
       <p class="faint small" style="margin-top:10px">
-        The Wazuh agent forwards configured local logs and file-integrity events
-        to the manager, which decodes them and ships alerts to the indexer.
+        The demo log is JSON lines written by <span class="mono">kestrel-demo-logger.service</span>.
+        Custom decoders and rules tag each line with the tenant slug.
       </p>
     </div>
   </article>

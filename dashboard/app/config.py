@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     environment: str = "development"
     public_origin: str = "http://localhost:8080"
     log_level: str = "INFO"
+    demo_mode: bool = True
+    demo_seed: bool = True
 
     # Security
     secret_key: str = "dev-only-insecure-secret-change-me"
@@ -67,6 +69,7 @@ class Settings(BaseSettings):
     bootstrap_analyst_email: str = "analyst@kestrel.local"
     bootstrap_analyst_password: str = ""
     bootstrap_api_key: str = ""
+    seed_demo_tenants: bool = True
 
     # Ingestion
     ingest_rate_per_min: int = 600

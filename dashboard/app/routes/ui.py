@@ -28,7 +28,7 @@ from ..auth import (
 from ..config import settings
 from ..db import get_db, healthcheck
 from ..detection import rule_summary
-from ..indexer import IndexerClient, sync_agents, sync_once
+from ..indexer import IndexerClient, sync_once
 from ..models import Agent, Alert, AlertNote, ApiKey, AuditLog, Tenant, User, utcnow
 from ..ratelimit import limiter
 from ..services import (
@@ -440,7 +440,6 @@ def _settings_context(request: Request, db: Session, user: User, tenant: Tenant,
         usage=tenant_usage(db, tenant),
         endpoint=f"{settings.public_origin.rstrip('/')}/api/v1/ingest",
         wazuh_url=settings.wazuh_api_url,
-        tenant_field=settings.indexer_tenant_field,
         rules_count=len(rule_summary()),
         messages=MESSAGES,
         **extra,
@@ -468,8 +467,6 @@ def sync_settings(
     if not settings.indexer_enabled:
         return RedirectResponse("/settings?msg=sync-failed", status_code=303)
     inserted = sync_once(db, tenant, backfill_minutes=120)
-    if settings.wazuh_api_url:
-        sync_agents(db, tenant)
     health = IndexerClient().health()
     _audit(
         db,

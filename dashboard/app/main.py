@@ -24,7 +24,7 @@ from sqlalchemy import select
 from . import metrics
 from .config import settings
 from .db import SessionLocal, healthcheck, init_db
-from .indexer import sync_agents, sync_on_start, sync_once
+from .indexer import sync_on_start, sync_once
 from .routes import api as api_routes
 from .routes import ui as ui_routes
 from .web import base_context, templates
@@ -57,12 +57,9 @@ async def _indexer_poll_loop() -> None:
                     ).scalar_one_or_none()
                     if tenant is None:
                         return 0
-                    inserted = sync_once(
+                    return sync_once(
                         db, tenant, backfill_minutes=max(10, settings.indexer_poll_seconds // 30)
                     )
-                    if settings.wazuh_api_url:
-                        sync_agents(db, tenant)
-                    return inserted
 
             inserted = await asyncio.to_thread(_cycle)
             if inserted:
@@ -76,7 +73,7 @@ async def lifespan(app: FastAPI):
     log.info("starting %s %s (%s)", settings.app_name, settings.version, settings.environment)
     init_db()
     global POLL_TASK
-    if settings.indexer_enabled or settings.wazuh_api_url:
+    if settings.indexer_enabled:
         POLL_TASK = asyncio.create_task(_indexer_poll_loop())
     yield
     if POLL_TASK:
