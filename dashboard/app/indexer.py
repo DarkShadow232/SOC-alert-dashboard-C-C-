@@ -37,6 +37,20 @@ RECOMMENDATIONS = {
 }
 
 
+def is_synthetic_document(document: dict[str, Any]) -> bool:
+    """Ignore lab-generated Wazuh demo alerts so only real telemetry is shown."""
+    source = document.get("_source", {}) or {}
+    decoder = source.get("decoder") or {}
+    if isinstance(decoder, dict) and decoder.get("name") == "kestrel-demo":
+        return True
+    rule = source.get("rule") or {}
+    rule_id = str(rule.get("id", "")) if isinstance(rule, dict) else ""
+    if rule_id.isdigit() and 100100 <= int(rule_id) <= 100199:
+        return True
+    full_log = str(source.get("full_log") or "")
+    return full_log.startswith("kestrel-demo ")
+
+
 class IndexerUnavailable(RuntimeError):
     pass
 
@@ -211,6 +225,8 @@ def sync_once(db: Session, default_tenant: Tenant, backfill_minutes: int = 30) -
 
         inserted = 0
         for document in documents:
+            if is_synthetic_document(document):
+                continue
             normalized = normalize_document(document)
             doc_id = normalized["doc_id"]
             if not doc_id or doc_id in existing_ids:
@@ -261,8 +277,92 @@ def sync_once(db: Session, default_tenant: Tenant, backfill_minutes: int = 30) -
                 db.rollback()
 
 
+class WazuhManagerClient:
+    """Read-only client for the Wazuh manager API (agent inventory only)."""
+
+    def __init__(self) -> None:
+        self.base_url = settings.wazuh_api_url.rstrip("/")
+        self.timeout = settings.indexer_timeout_seconds
+
+    def _authenticate(self, client: httpx.Client) -> str:
+        response = client.post(
+            "/security/user/authenticate",
+            auth=(settings.wazuh_api_username, settings.wazuh_api_password),
+        )
+        response.raise_for_status()
+        token = ((response.json() or {}).get("data") or {}).get("token")
+        if not token:
+            raise IndexerUnavailable("Wazuh manager API returned no token")
+        return str(token)
+
+    def agents(self, limit: int = 500) -> list[dict[str, Any]]:
+        if not self.base_url:
+            raise IndexerUnavailable("KESTREL_WAZUH_API_URL is not configured")
+        with httpx.Client(
+            base_url=self.base_url,
+            verify=settings.indexer_verify_tls,
+            timeout=self.timeout,
+        ) as client:
+            token = self._authenticate(client)
+            response = client.get(
+                "/agents",
+                params={"limit": limit},
+                headers={"Authorization": f"Bearer {token}"},
+            )
+            response.raise_for_status()
+            payload = response.json() or {}
+        return ((payload.get("data") or {}).get("affected_items") or [])
+
+
+def sync_agents(db: Session, tenant: Tenant) -> int:
+    """Refresh the agent inventory from the real Wazuh manager API."""
+    if not settings.wazuh_api_url:
+        return 0
+    try:
+        items = WazuhManagerClient().agents()
+    except (httpx.HTTPError, IndexerUnavailable, ValueError) as exc:
+        log.warning("Wazuh manager agent sync failed: %s", exc)
+        return 0
+
+    now = utcnow()
+    synced = 0
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        name = str(item.get("name") or "").strip()
+        if not name:
+            continue
+        raw_status = str(item.get("status") or "").lower()
+        active = raw_status == "active"
+        last_seen = now
+        if not active and item.get("lastKeepAlive"):
+            parsed = _parse_ts(item.get("lastKeepAlive"))
+            if parsed.year < 9000:
+                last_seen = parsed
+        os_value = item.get("os")
+        if isinstance(os_value, dict):
+            os_name = " ".join(
+                str(part) for part in (os_value.get("name"), os_value.get("version")) if part
+            ) or None
+        else:
+            os_name = str(os_value) if os_value else None
+        upsert_agent(
+            db,
+            tenant.id,
+            name,
+            str(item["ip"]) if item.get("ip") else None,
+            os_name=os_name,
+            version=str(item["version"]) if item.get("version") else None,
+            status="active" if active else "stale",
+            last_seen=last_seen,
+        )
+        synced += 1
+    db.commit()
+    return synced
+
+
 def sync_on_start() -> int:
-    if not settings.indexer_enabled:
+    if not settings.indexer_enabled and not settings.wazuh_api_url:
         return 0
     with SessionLocal() as db:
         tenant = db.execute(
@@ -270,4 +370,7 @@ def sync_on_start() -> int:
         ).scalar_one_or_none()
         if tenant is None:
             return 0
-        return sync_once(db, tenant, backfill_minutes=720)
+        inserted = sync_once(db, tenant, backfill_minutes=720) if settings.indexer_enabled else 0
+        if settings.wazuh_api_url:
+            sync_agents(db, tenant)
+        return inserted

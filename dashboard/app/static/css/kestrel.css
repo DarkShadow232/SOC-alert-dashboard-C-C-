@@ -419,8 +419,6 @@ table.data .secondary { color: var(--faint); font-size: 0.72rem; margin-top: 2px
 .auth-form .btn { margin-top: 5px; padding: 10px; }
 .auth-foot { margin-top: 22px; font-size: 0.72rem; color: var(--faint); line-height: 1.7; }
 .auth-error { display: flex; gap: 8px; align-items: center; padding: 9px 11px; margin-bottom: 13px; border-radius: 7px; border: 1px solid rgba(251,113,133,.28); background: rgba(251,113,133,.07); color: var(--critical); font-size: 0.78rem; }
-.demo-hint { margin-top: 16px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 8px; font-size: 0.72rem; color: var(--faint); }
-.demo-hint code { color: var(--muted); }
 
 /* footer */
 .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 30px 24px; color: var(--faint); font-size: 0.7rem; flex-wrap: wrap; }

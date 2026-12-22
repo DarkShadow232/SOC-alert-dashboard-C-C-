@@ -90,7 +90,6 @@ templates.env.globals.update(
     {
         "app_name": settings.app_name,
         "version": settings.version,
-        "demo_mode": settings.demo_mode,
         "query_string": query_string,
         "current_year": datetime.now(UTC).year,
     }

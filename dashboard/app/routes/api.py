@@ -166,7 +166,7 @@ def ingest_event(
     db.flush()
     alerts = evaluate_event(db, event)
     if event.host:
-        upsert_agent(db, tenant.id, event.host, event.src_ip)
+        upsert_agent(db, tenant.id, event.host)
     db.commit()
 
     EVENTS_INGESTED.labels(result="accepted").inc()

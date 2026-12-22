@@ -97,7 +97,7 @@
           </table>
         </div>
       {% else %}
-        <div class="empty"><div class="glyph"><svg class="icon"><use href="#i-shield"></use></svg></div><h3>No alerts yet</h3><p>Send a synthetic event with the ingestion API to exercise the detection engine.</p></div>
+        <div class="empty"><div class="glyph"><svg class="icon"><use href="#i-shield"></use></svg></div><h3>No alerts yet</h3><p>Connect a Wazuh agent or send an event through the ingestion API to populate detections.</p></div>
       {% endif %}
     </div>
   </article>
@@ -161,7 +161,7 @@
       <div class="kv">
         <div class="kv-row"><span class="k">Client VM</span><span class="v">wazuh-agent → 1514/tcp</span></div>
         <div class="kv-row"><span class="k">Server VM</span><span class="v">manager → indexer :9200</span></div>
-        <div class="kv-row"><span class="k">Dashboard</span><span class="v">minikube · 2 replicas</span></div>
+        <div class="kv-row"><span class="k">Dashboard</span><span class="v">nginx · :8080</span></div>
         <div class="kv-row"><span class="k">Triage store</span><span class="v">PostgreSQL on VM</span></div>
       </div>
     </div>
